@@ -1,6 +1,7 @@
 * There are pages that guarantee you xcb and xlib works together. NO THEY DO NOT!
     1. If you for example let xcb manage the event queue, everything will break down. Xlib will kill your program on any error reply from X server.
-* In the shape extension, you can specify the shape of a window using a bitmap, but you can't get that bitmap back! You can only get rectangles! Meaning you will get thousands of rectangles of a circle shaped window.
+* In the shape extension, you can specify the shape of a window using a bitmap, but you can't get that bitmap back! You can only get rectangles! Meaning you will get thousands of rectangles of a circle shaped window. (100x the amount of data sent).
+    1. Lots of the X protocol shows how limited the machines were back when X11 is designed. But after seeing thing like this, I don't know. 
 * Documentation is a joke.
     1. Open any xcb man page, and you will see long lists of `TODO: NOT YET DOCUMENTED.`
     2. The description is often as vague as possible, with important details left out.
