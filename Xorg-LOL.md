@@ -5,6 +5,8 @@
 * If there are 10 ways to do something, X will do all 10, poorly, then add in some extras.
     1. And all 10 ways will be missing bits and pieces so you can't just use one of them, you have to use all of them.
     2. Examples: the input system, the event system.
+* XFixes is an extension that "implements a collection of *unrelated* additions to the protocol." ... which include not just addition to the Core X protocol, but also a bunch of other extensions too
+    * Why add functionality to relevant extension, when I can just create an entire new extension for that propose.
 * Documentation is a joke.
     1. Open any xcb man page, and you will see long lists of `TODO: NOT YET DOCUMENTED.`
     2. The description is often as vague as possible, with important details left out.
