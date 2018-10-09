@@ -7,6 +7,17 @@
     2. Examples: the input system, the event system.
 * XFixes is an extension that "implements a collection of *unrelated* additions to the protocol." ... which include not just addition to the Core X protocol, but also a bunch of other extensions too
     * Why add functionality to the relevant extension, when I can just create an entire new extension for that purpose.
+* This is a exact quote from the XRes spec:
+    * ```
+       The protocol description of X Resource Extension version 1.1 has been
+       either lost or has never been written. This specification documents
+       version 1.0 based on reverse engineered library and server
+       code. Version 1.1 has been accidentally released from the version
+       control and while it doesn't have differences to version 1.0, this
+       version is labeled 1.2 in order to remove the risk of confusion. In
+       addition to the 1.0 description, this document introduces a new 1.2
+       version of the extension.
+      ```
 * Documentation is a joke.
     1. Open any xcb man page, and you will see long lists of `TODO: NOT YET DOCUMENTED.`
     2. The description is often as vague as possible, with important details left out.
