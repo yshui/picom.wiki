@@ -1,5 +1,7 @@
 **Note:** These policies have not been battle tested, and are therefore subject to change if proven impractical.
 
+# Branches
+
 ## Non-volatile branches
 
 Non-volatile branches mean these branches are not likely to be force pushed against. These branches include:
