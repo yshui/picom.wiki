@@ -4,8 +4,8 @@
 
 Non-volatile branches mean these branches are not likely to be force pushed against. These branches include:
 
-* `master`
-* `next`
+* `master`: releases are tagged off this branch
+* `next`: the main develop branch
 
 ## Volatile branches
 
