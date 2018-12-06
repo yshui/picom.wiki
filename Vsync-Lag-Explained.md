@@ -41,6 +41,7 @@ Time
  .
  | <--- compton receives damage event (B)
  | <--- compton sends render commands (B)
+ |      (Note these commands cannot start before SwapBuffers (A) is finished)
  | <--- compton calls SwapBuffers (B)
  .
  .      (A long wait)
