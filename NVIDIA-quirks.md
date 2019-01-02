@@ -1,0 +1,2 @@
+1. glFinish, glClientWaitSync, etc. use busy waiting, causing high CPU usage in the client (i.e. compton).
+2. PresentPixmap causes high CPU usage in the server (i.e. Xorg).
