@@ -1,4 +1,4 @@
-* There are pages that guarantee you xcb and xlib works together. NO THEY DO NOT!
+* There are wiki pages on fd.org that guarantee you xcb and xlib works together. NO THEY DO NOT!
     1. If you for example let xcb manage the event queue, everything will break down.
        1. Xlib will kill your program on any error reply from X server.
        2. If you use DRI2, OpenGL won't work without an ugly hack
