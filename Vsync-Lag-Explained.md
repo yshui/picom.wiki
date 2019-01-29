@@ -9,7 +9,7 @@ Time
  | <--- compton receives damage event
  | <--- compton sends render commands
  | <--- compton calls SwapBuffers
- | <--- render finished
+ | <--- render finishes
  | <--- buffer swapped
  |
  .
@@ -33,7 +33,7 @@ Time
  | <--- compton receives damage event (A)
  | <--- compton sends render commands (A)
  | <--- compton calls SwapBuffers (A)
- | <--- render finished (A)
+ | <--- render finishes (A)
  |
  |
  .
@@ -48,7 +48,7 @@ Time
  .
 --- v-blank start
  | <--- buffer swapped (A)
- | <--- render finished (B)
+ | <--- render finishes (B)
  .
  .      (Another long wait)
  .
@@ -73,7 +73,7 @@ Time
  | <--- compton sends render commands (A)
  | <--- compton calls SwapBuffers (A)
  | <----
- .     |   <--- render finished (A)
+ .     |   <--- render finishes (A)
  .     |
  .     |
  |   compton
