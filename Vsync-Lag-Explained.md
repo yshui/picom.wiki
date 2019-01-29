@@ -1,4 +1,4 @@
-Users of compton has noticed there is some kind of input lag when vsync is enabled, this page tries to explain why that happens
+Users of compton have noticed there is some kind of input lag when vsync is enabled, this page tries to explain why that happens
 
 Assume you don't have vsync enabled, this is what happens (remember, OpenGL is asynchronous):
 ```
