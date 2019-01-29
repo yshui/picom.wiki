@@ -93,4 +93,4 @@ Time
 
 This makes sure that contents updated in a damage events get to the screen in one frame, reducing the lag.
 
-Sadly, NVIDIA's glFinish implementation uses busy waiting, causing high CPU usage, thus can't be used.
+Sadly, NVIDIA's `glFinish` implementation uses busy waiting (meaning there is a loop in the library that repeatedly checks whether rendering has finished), which causes high CPU usage, thus can't be used.
