@@ -6,6 +6,7 @@ Non-volatile branches mean these branches are not likely to be force pushed agai
 
 * `master`: releases are tagged off this branch. It can very rarely be force pushed to prevent it from drifting too far from `next`.
 * `next`: the main develop branch
+* `stable/*`: the stable branches. This is where the minor version number releases are tagged off.
 
 ## Volatile branches
 
