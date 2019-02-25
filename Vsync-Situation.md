@@ -8,6 +8,13 @@ The only way to possibly get vsync with xrender backend is to use the new experi
 
 The new xrender backend uses the [Present extension](https://cgit.freedesktop.org/xorg/proto/xorgproto/tree/presentproto.txt) for vsync. This (seems to) work with most of the open source drivers. Unfortunately, while the NVIDIA driver supports Present, it doesn't work properly to prevent tearing.
 
+### Present extension test results
+
+| Driver | Results |
+|--------|---------|
+| modeset | Error: Failed to get GBM bo for flip to new front |
+| Intel | Works |
+
 ## glx backend
 
 Use `vsync = opengl-swc`. This is the only option that _can_ work. It should work if you have a reasonable graphic driver. `opengl-mswc` is an alias to `opengl-swc`.
