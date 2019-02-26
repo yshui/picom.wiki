@@ -6,7 +6,7 @@ _None_ of the vsync methods work. If you get vsync with one of the vsync methods
 
 The only way to possibly get vsync with xrender backend is to use the new experimental xrender backend, which you can do by passing `--experimental-backends` flag to compton.
 
-The new xrender backend uses the [Present extension](https://cgit.freedesktop.org/xorg/proto/xorgproto/tree/presentproto.txt) for vsync. This (seems to) work with most of the open source drivers. Unfortunately, while the NVIDIA driver supports Present, it doesn't work properly to prevent tearing.
+The new xrender backend uses the [Present extension](https://cgit.freedesktop.org/xorg/proto/xorgproto/tree/presentproto.txt) for vsync. This (seems to) work with most of the open source drivers.
 
 ### Present extension test results
 
@@ -15,6 +15,7 @@ The new xrender backend uses the [Present extension](https://cgit.freedesktop.or
 | modeset | Error: Failed to get GBM bo for flip to new front |
 | Intel | Works |
 | AMDGPU | Works? |
+| NVIDIA | Not supported |
 
 ## glx backend
 
