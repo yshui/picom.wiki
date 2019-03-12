@@ -4,3 +4,5 @@
   - [ ] If added a replacement, add new usage message
 - [ ] Remove usage info from man/compton.1.asciidoc
   - [ ] If added a replacement, add new usage info
+- [ ] Remove the use of the deprecated option from compton.sample.conf
+  - [ ] If added a replacement, add new example
