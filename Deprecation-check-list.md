@@ -1,5 +1,6 @@
 - [ ] Change config_libconfig.c to print warning message for option
 - [ ] Change options.c to print warning message for option
+- [ ] Remove option variable from config.h
 - [ ] Remove old usage message from options.c
   - [ ] If added a replacement, add new usage message
 - [ ] Remove usage info from man/compton.1.asciidoc
