@@ -9,5 +9,5 @@
     * Seems to be fixed by not using damage.
         * Indicates bug in GLX_EXT_buffer_age implementation?
 7. NVIDIA doesn't like pixmaps with multiple names
-   * Using XComposite, you can name a window's pixmap multiple time, basically giving a single pixmap multiple "names". Trying to create GLXPixmap with other than the first "name" results in error.
+   * Using XComposite, you can name a window's pixmap multiple time, basically giving a single pixmap multiple "names". Trying to bind pixmap to GL texture with other than its first "name" results in error.
    * Perfectly fine with other drivers.
