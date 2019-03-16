@@ -8,29 +8,6 @@
     * ~Seems to be fixed by rebind the pixmap on every damage. Rebind pixmap after first bind is fast, so probably worth doing.~
     * Seems to be fixed by not using damage.
         * Indicates bug in GLX_EXT_buffer_age implementation?
-7. You cannot bind-release-bind image too quickly.
-    * Specifically, the below pseudo code seems to fail (at least in compton):
-    ```c
-    // bind
-    pixmap = xcb_composite_name_window_pixmap(window_id);
-    glpixmap = glXCreatePixmap(pixmap);
-    texture = glXBindTexImageEXT(glpixmap);
-    // release
-    glXReleaseTexImageEXT(texture);
-    glXDestroyPixmap(pixmap);
-    xcb_free_pixmap(pixmap);
-    // immediately bind again
-    pixmap = xcb_composite_name_window_pixmap(window_id);
-    glpixmap = glXCreatePixmap(pixmap);
-    texture = glXBindTexImageEXT(glpixmap); // <- fails, blank texture
-    ```
-    * Turns out it's a bit more complex than that, this fails too:
-    ```c
-    // bind
-    pixmap = xcb_composite_name_window_pixmap(window_id);
-    glpixmap = glXCreatePixmap(pixmap);
-    texture = glXBindTexImageEXT(glpixmap);
-    // bind again before window pixmap is invalidated
-    pixmap2 = xcb_composite_name_window_pixmap(window_id);
-    glpixmap2 = glXCreatePixmap(pixmap2); // <- fails
-    ```
+7. NVIDIA doesn't like pixmaps with multiple names
+   * Using XComposite, you can name a window's pixmap multiple time, basically giving a single pixmap multiple "names". Trying to create GLXPixmap with other than the first "name" results in error.
+   * Perfectly fine with other drivers.
