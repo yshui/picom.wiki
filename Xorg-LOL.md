@@ -25,6 +25,8 @@
       ```
 * Inconsistent coordinate systems. The origin can be inside or outside of the window border.
     * XShape choose to use the top left corner inside the border as the origin. But the border _is_ part of a window's bounding shape! It has to use _negative_ coordinates to describe the border.
+* There's no way to stay up-to-date with the X server
+    * New notification could arrive while you are doing something to make your state stale. Therefore there is no way to know if what you get from a request is actually what you think you get.
 * Documentation is a joke.
     1. Open any xcb man page, and you will see long lists of `TODO: NOT YET DOCUMENTED.`
     2. The description is often as vague as possible, with important details left out.
