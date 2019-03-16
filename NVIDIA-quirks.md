@@ -10,17 +10,17 @@
         * Indicates bug in GLX_EXT_buffer_age implementation?
 7. You cannot bind-release-bind image too quickly.
     * Specifically, the below pseudo code seems to fail (at least in compton):
-```c
-pixmap = xcb_composite_name_window_pixmap(window_id);
-glpixmap = glXCreatePixmap(pixmap);
-texture = glXBindTexImageEXT(glpixmap);
-
-glXReleaseTexImageEXT(texture);
-glXDestroyPixmap(pixmap);
-xcb_free_pixmap(pixmap);
-
-
-pixmap = xcb_composite_name_window_pixmap(window_id);
-glpixmap = glXCreatePixmap(pixmap);
-texture = glXBindTexImageEXT(glpixmap); // <- fails, blank texture
-```
+    ```c
+    // bind
+    pixmap = xcb_composite_name_window_pixmap(window_id);
+    glpixmap = glXCreatePixmap(pixmap);
+    texture = glXBindTexImageEXT(glpixmap);
+    // release
+    glXReleaseTexImageEXT(texture);
+    glXDestroyPixmap(pixmap);
+    xcb_free_pixmap(pixmap);
+    // immediately bind again
+    pixmap = xcb_composite_name_window_pixmap(window_id);
+    glpixmap = glXCreatePixmap(pixmap);
+    texture = glXBindTexImageEXT(glpixmap); // <- fails, blank texture
+    ```
