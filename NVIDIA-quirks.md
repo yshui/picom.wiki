@@ -32,6 +32,5 @@
     texture = glXBindTexImageEXT(glpixmap);
     // bind again before window pixmap is invalidated
     pixmap2 = xcb_composite_name_window_pixmap(window_id);
-    glpixmap2 = glXCreatePixmap(pixmap2);
-    texture2 = glXBindTexImageEXT(glpixmap2); // <- fails, blank texture
+    glpixmap2 = glXCreatePixmap(pixmap2); // <- fails
     ```
