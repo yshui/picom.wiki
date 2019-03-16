@@ -3,5 +3,5 @@
 3. PresentPixmap still causes tearing.
 4. glXBindTexImageEXT is _extremely_ slow the first time it's called with a given pixmap.
 5. Breaks apitrace, some window shows up partially blank. Bind the pixmap twice (Bind, immediate release, then immediately bind again) fix the problem.
-6. Some window gets an hard to describe (and hard to see) "ghosting" effect.
+6. Some window gets an hard to describe "ghosting" effect.
     * From slow motion shots it seems to be interleaving new and old frames (i.e. go forward 2 frame, go back 1 frame, go forward 2 frame).
