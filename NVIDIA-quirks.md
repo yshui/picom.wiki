@@ -7,3 +7,4 @@
     * From slow motion shots it seems to be interleaving new and old frames (i.e. go forward 2 frame, go back 1 frame, go forward 2 frame).
     * ~Seems to be fixed by rebind the pixmap on every damage. Rebind pixmap after first bind is fast, so probably worth doing.~
     * Seems to be fixed by not using damage.
+        * Indicates bug in GLX_EXT_buffer_age implementation?
