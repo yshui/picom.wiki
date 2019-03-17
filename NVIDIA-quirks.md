@@ -11,4 +11,4 @@
 7. NVIDIA doesn't like pixmaps with multiple names
    * Using XComposite, you can name a window's pixmap multiple time, basically giving a single pixmap multiple "names". Trying to bind pixmap to GL texture with other than its first "name" results in error.
    * Perfectly fine with other drivers.
-   * (Solving this problem adds quite a bit complexity to compton. Although those complexities have other advantages)
+   * Workaround used in compton: 377c06eb0d6780c0802fdb558c2c9a612d871c97
