@@ -36,4 +36,4 @@
     1. Open any xcb man page, and you will see long lists of `TODO: NOT YET DOCUMENTED.`
     2. The description is often as vague as possible, with important details left out.
 * Bugs
-    1. Race conditions in event handling cause screen freeze when using compton
+    1. Race conditions in event handling cause screen freeze when using compton (fixed)
