@@ -2,7 +2,7 @@
     1. If you for example let xcb manage the event queue, everything will break down.
        1. Xlib will kill your program on any error reply from X server.
        2. If you use DRI2, OpenGL won't work without an ugly hack
-* In the shape extension, you can specify the shape of a window using a bitmap, but you can't get that bitmap back. You can only get rectangles. (4x the amount of data sent in extreme cases).
+* In the shape extension, you can specify the shape of a window using a bitmap, but you can't get that bitmap back. You can only get rectangles. (several times the amount of data sent in extreme cases).
     1. Lots of the X protocol shows how limited the machines were back when X11 is designed. But there are also things like this. 
 * On 64-bit systems, Xlib will padded 32-bit property values to 64-bit when returning them. Presumably a short-sighted hack made during the 64-bit transition.
 * If there are 10 ways to do something, X will do all 10, poorly, then add in some extras.
