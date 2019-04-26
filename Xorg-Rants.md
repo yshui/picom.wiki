@@ -15,7 +15,7 @@
 * XRandR
     * RRGetScreenInfo returns a refresh rate... for which monitor?
 * Some information is only available in events!
-    * What window a window is on top of is only available in the ConfigureNotify event, otherwise you need to get the entire window stack to figure that out. [a](#information-only-avaiable-in-events)
+    * What window a window is on top of is only available in the ConfigureNotify event, otherwise you need to get the entire window stack to figure that out.
     * This means sometimes the application has to re-implement part of X server to keep track of certain states.
 * This is an exact quote from the XRes spec:
     * ```
