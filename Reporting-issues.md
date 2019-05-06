@@ -8,4 +8,4 @@ To capture a trace with apitrace, you simply start compton by prepending `apitra
 
 After you finish, quit compton, and you will find a file named `compton.trace` in the current directory. That's what you need to upload.
 
-**!!IMPORTANT!!**: Capturing a trace essentially **records your screen**. So try not to include anything irrelevant to the bug. Also try to keep it short to minimized the size fo the trace file.
+**!!IMPORTANT!!**: Capturing a trace essentially **records your screen**. So try not to include anything irrelevant to your issue. Also try to keep it short to minimized the size fo the trace file.
