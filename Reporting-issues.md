@@ -1,3 +1,9 @@
+## Verbose log
+
+If you are going to attach a log file, it would be helpful if the log file actually includes relevant information. By default only warnings and errors are logged by compton, so it's really hard to deduce what compton is doing behind the scene.
+
+To increase the verbosity of compton's log, pass the `--log-level=debug` option. This is usually enough. However, if your issue is rendering related (e.g. visual artifacts), you should probably use `--log-level=trace`. Be care, since the trace log level generates *a lot* of logs, up to several MBs per minute.
+
 ## Capture a trace
 
 It's sometimes helpful to know exactly what compton is trying to render. To capture that information, you can use tools like [apitrace](https://github.com/apitrace/apitrace) or [RenderDoc](https://github.com/baldurk/renderdoc).
