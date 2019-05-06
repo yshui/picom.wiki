@@ -1,6 +1,5 @@
 1. glFinish, glClientWaitSync, etc. use busy waiting, causing high CPU usage in the client (i.e. compton).
-2. PresentPixmap causes high CPU usage in the server (i.e. Xorg).
-3. PresentPixmap still causes tearing.
+2. Doesn't implement the Present extension, or DRI3. 
 4. glXBindTexImageEXT is _extremely_ slow the first time it's called with a given pixmap.
 5. Breaks apitrace, some window shows up partially blank. Bind the pixmap twice (Bind, immediate release, then immediately bind again) fix the problem.
 7. NVIDIA doesn't like pixmaps with multiple names
