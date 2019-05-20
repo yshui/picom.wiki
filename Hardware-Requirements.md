@@ -1,4 +1,4 @@
-The goal is to support any GPU that was released in the past decade. With that goal in mind, below is the minimum hardware requirement:
+The goal is to support any machine with a GPU that was released in the past decade, running up-to-date software. With that goal in mind, below is the minimum hardware requirement:
 
 ## GPU
 
