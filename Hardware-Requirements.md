@@ -6,7 +6,7 @@ Anything that supports OpenGL 3.3.
 
 **Examples of supported GPUs:**
 
-* Intel HD Graphics
+* Intel HD Graphics since Sandy Bridge
 * Anything since Radeon HD 2000 (a.k.a TeraScale 1, R600)
 * Anything since Geforce 8 (a.k.a NV50)
 
