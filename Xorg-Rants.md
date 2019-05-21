@@ -15,9 +15,10 @@
     * Composite method defines operations like `PictOpDifference` but _did not_ define what it does. This function is there because it's an image operation implemented by pixman, which have _no_ documentation whatsoever.
 * XRandR
     * RRGetScreenInfo returns a refresh rate... for which monitor?
-* Some information is only available in events!
+* Some information from X server is only available in events!
     * What window a window is on top of is only available in the ConfigureNotify event, otherwise you need to get the entire window stack to figure that out.
     * This means sometimes the application has to re-implement part of X server to keep track of certain states.
+* This comment [here](https://cgit.freedesktop.org/pixman/tree/pixman/pixman.h?h=pixman-0.38.4#n929)
 * This is an exact quote from the XRes spec:
     * ```
        The protocol description of X Resource Extension version 1.1 has been
