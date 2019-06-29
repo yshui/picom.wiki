@@ -10,6 +10,8 @@
     2. Examples: the input system, the event system.
 * Xkb
     * From the name of the request `XkbGetKbdByName`, any reasonable person would assume it is a read-only request that doesn't change any of the server states. WRONG! It updates the server keymap.
+    * Only way to find out current keymap is read the `_XKB_RULE_NAMES` prop of the root window. Which is not guaranteed to reflect the true keymap because it can be modified by anyone without affecting the keymap.
+    * Xkb manages a global keymap. At the same time, XInput manages a per-device keymap. It's not clear how they interact.
 * XFixes is an extension that "implements a collection of *unrelated* additions to the protocol." ... which include not just addition to the Core X protocol, but also to a bunch of other extensions too
     * Why add functionalities to the relevant extension, when I can just create an entire new extension for that purpose? /s
 * XRender
