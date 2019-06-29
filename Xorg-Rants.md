@@ -8,6 +8,8 @@
 * If there are 10 ways to do something, X will do all 10, poorly, then add in some extras.
     1. And all 10 ways will be missing bits and pieces so you can't just use one of them, you have to use all of them.
     2. Examples: the input system, the event system.
+* Xkb
+    * From the name of the request `XkbGetKbdByName`, any reasonable person would assume it is a read-only request that doesn't change any of the server states. WRONG! It updates the server keymap.
 * XFixes is an extension that "implements a collection of *unrelated* additions to the protocol." ... which include not just addition to the Core X protocol, but also to a bunch of other extensions too
     * Why add functionalities to the relevant extension, when I can just create an entire new extension for that purpose? /s
 * XRender
