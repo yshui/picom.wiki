@@ -4,6 +4,12 @@ If you are going to attach a log file, it would be helpful if the log file actua
 
 To increase the verbosity of compton's log, pass the `--log-level=debug` option. This is usually enough. However, if your issue is rendering related (e.g. visual artifacts), you should probably use `--log-level=trace`. Be care, since the trace log level generates *a lot* of logs, up to several MBs per minute.
 
+## Get a stack trace
+
+Normally, you can get a stack trace by running the program in `gdb`, then run the `backtrace` gdb command. However, since compton takes over your screen, your screen won't be updated when compton is suspended by `gdb`. This can be a little bit confusing, but you can still type in the `backtrace` command blindly and `gdb` will respond.
+
+Alternatively, you can run `compton` with the `--debug-mode` option, which stops compton from taking over your screen. This option changes the behaviour of `compton` slightly, so your issue might become unreproducible.
+
 ## Capture a trace
 
 It's sometimes helpful to know exactly what compton is trying to render. To capture that information, you can use tools like [apitrace](https://github.com/apitrace/apitrace) or [RenderDoc](https://github.com/baldurk/renderdoc).
