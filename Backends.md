@@ -10,7 +10,7 @@ This backend uses GLX and OpenGL 3.3.
 
 ## Choosing a backend
 
-The backend used by `compton` can be specified on command line or in configuration file with the `backend` option. 
+The backend used by `picom` can be specified on command line or in configuration file with the `backend` option. 
 
 Generally, it is recommended that you use the glx backend, unless your hardware doesn't support it.
 
