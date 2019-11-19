@@ -1,1 +1,1 @@
-Welcome to the compton wiki!
+Welcome to the picom wiki!
