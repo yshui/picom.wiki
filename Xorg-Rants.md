@@ -43,6 +43,6 @@
 * Documentation is a joke.
     1. Open any xcb man page, and you will see long lists of `TODO: NOT YET DOCUMENTED.`
     2. The description is often as vague as possible, with important details left out.
-    3. You sometimes have to WATCH LECTURES about certain X features to figure out how to use them. Example: MIT-SHM fd passing.
+    3. You sometimes have to WATCH LECTURES about certain X features to figure out how to use them, because there is zero documentation about them. Example: MIT-SHM fd passing.
 * Bugs
     1. Race conditions in event handling cause screen freeze when using compton (fixed)
