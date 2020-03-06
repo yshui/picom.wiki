@@ -19,7 +19,7 @@ The new xrender backend uses the [Present extension](https://cgit.freedesktop.or
 
 ## glx backend
 
-Use `vsync = opengl-swc`. This is the only option that _can_ work. It should work if you have a reasonable graphic driver. `opengl-mswc` is an alias to `opengl-swc`.
+Simply set `vsync = true`. It should work if you have a reasonable graphic driver.
 
 ## Exceptions
 
