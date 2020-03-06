@@ -14,7 +14,7 @@ The new xrender backend uses the [Present extension](https://cgit.freedesktop.or
 |--------|---------|
 | modeset | Error: Failed to get GBM bo for flip to new front <br> (Fixed in Xorg 1.21) |
 | Intel | Works |
-| AMDGPU | Reported to works on GCN 1.0+ |
+| AMDGPU | Reported to work on GCN 1.0+ |
 | NVIDIA | Not supported |
 
 ## glx backend
