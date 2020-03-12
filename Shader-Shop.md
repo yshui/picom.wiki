@@ -6,6 +6,10 @@ This page lists window shaders created by users of picom. You can put your own s
 
 **Description:** This shader turns all of your windows black-and-white.
 
+**Screenshot:**
+
+<img src="../images/shader_grayscale.png" width=600/>
+
 ```glsl
 uniform sampler2D tex;
 uniform float opacity;
