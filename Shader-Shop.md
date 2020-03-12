@@ -1,1 +1,1 @@
-This page lists window shaders created by users of picom.
+This page lists window shaders created by users of picom. You can put your own shaders here.
