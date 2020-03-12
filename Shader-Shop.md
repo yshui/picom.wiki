@@ -2,7 +2,7 @@ This page lists window shaders created by users of picom. You can put your own s
 
 ## Grayscale filter
 
-**Author:** @yshui
+**Author:** [@yshui](https://github.com/yshui)
 
 **Description:** This shader turns all of your windows black-and-white.
 
