@@ -1,1 +1,1 @@
-Everything in this wiki is published under the CC BY-SA 4.0 license. You can find the license text [here](https://creativecommons.org/licenses/by-sa/4.0/)
+Everything in this wiki is published under the CC BY-SA 4.0 license. You can find the license text [here](https://creativecommons.org/licenses/by-sa/4.0/legalcode)
