@@ -1,6 +1,6 @@
 This page lists window shaders created by users of picom. You can put your own shaders here.
 
-For information on how to use these shaders, please consult the `--glx-fshader-win` option in the man page. Note current this feature is not implemented in the experimental backends yet.
+For information on how to use these shaders, please consult the `--glx-fshader-win` option in the man page. Note currently this feature is not implemented in the experimental backends yet.
 
 ## Grayscale filter
 
