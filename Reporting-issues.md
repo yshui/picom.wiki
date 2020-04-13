@@ -12,12 +12,12 @@ Alternatively, if you are reporting an issue for the experimental backends, you 
 
 ## Capture a trace
 
-It's sometimes helpful to know exactly what compton is trying to render. To capture that information, you can use tools like [apitrace](https://github.com/apitrace/apitrace) or [RenderDoc](https://github.com/baldurk/renderdoc).
+It's sometimes helpful to know exactly what picom is trying to render. To capture that information, you can use tools like [apitrace](https://github.com/apitrace/apitrace).
 
 Here is a brief instruction about using apitrace.
 
-To capture a trace with apitrace, you simply start compton by prepending `apitrace trace` to your compton command. For example, if you start compton by run `compton`, you should instead run `apitrace trace compton`.
+To capture a trace with apitrace, you simply start picom by prepending `apitrace trace` to your picom command. For example, if you start picom by run `picom`, you should instead run `apitrace trace picom`.
 
-After you finish, quit compton, and you will find a file named `compton.trace` in the current directory. That's what you need to upload.
+After you finish, quit picom, and you will find a file named `picom.trace` in the current directory. That's what you need to upload.
 
-**!!IMPORTANT!!**: Capturing a trace essentially **records your screen**. So try not to include any sensitive information, or anything that is irrelevant to your issue. Also try to keep it short to minimized the size fo the trace file.
+**!!IMPORTANT!!**: Capturing a trace essentially **records your screen**. So try not to include any sensitive information, or anything that is irrelevant to your issue. Also try to keep it short to minimized the size of the trace file.
