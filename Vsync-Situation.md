@@ -1,4 +1,4 @@
-Here is a document explaining what is the best way to get vsync with compton.
+Here is a document explaining what is the best way to get vsync with picom.
 
 ## xrender backend
 
