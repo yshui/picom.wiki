@@ -6,9 +6,11 @@ To increase the verbosity of compton's log, pass the `--log-level=debug` option.
 
 ## Get a stack trace
 
-Normally, you can get a stack trace by running the program in `gdb`, then run the `backtrace` gdb command. However, since compton takes over your screen, your screen won't be updated when compton is suspended by `gdb`. This can be a little bit confusing, but you can still type commands blindly and `gdb` will respond.
+Normally, you can get a stack trace by running the program in `gdb`, then run the `backtrace` gdb command. However, since picom takes over your screen, your screen won't be updated when picom is suspended by `gdb`. This can be a little bit confusing, but you can still type commands blindly and `gdb` will respond.
 
-Alternatively, if you are reporting an issue for the experimental backends, you can run `compton` with the `--debug-mode` option, which stops compton from taking over your screen. This option changes the behaviour of `compton` slightly, so your issue might become unreproducible.
+Alternatively, if you are reporting an issue for the experimental backends, you can run `picom` with the `--debug-mode` option, which stops picom from taking over your screen. This option changes the behaviour of `picom` slightly, so your issue might become unreproducible.
+
+Note, to get a stack trace with useful information, you have to build picom with debug information. You can do that by adding `--buildtype=debug` to `meson configure`.
 
 ## Capture a trace
 
