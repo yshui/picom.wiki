@@ -6,9 +6,9 @@ To increase the verbosity of `picom`'s log, pass the `--log-level=debug` option.
 
 ## Get a stack trace
 
-The easiest way to get a stack trace is through a core dump. When enabled, a `core` file will be created when `picom` crashes, in the same directory `picom` ran from. You can open the `core` file with gdb: `gdb -c /path/to/core`, then get a stack trace with the `backtrace` gdb command. If you are running a systemd system, that even easier. You just need to run `coredumpctl gdb` right after the crash, then run `backtrace`.
+The easiest way to get a stack trace is through a core dump. When enabled, a `core` file will be created when `picom` crashes, in the same directory `picom` ran from. You can open the `core` file with gdb: `gdb -c /path/to/core`, then get a stack trace with the `backtrace` gdb command. If you are running a systemd system, that's even easier. You just need to run `coredumpctl gdb` right after the crash, then run `backtrace`.
 
-If coredump wasn't enabled at the point of the crash, you are out of luck. You can enable coredump and run `picom` again until it crash. You can also run `picom` under `gdb`, then use the `backtrace` gdb command.
+If coredump wasn't enabled at the point of the crash. You can enable coredump and run `picom` again until it crash. Or, you can run `picom` under `gdb`, then use the `backtrace` gdb command.
 
 If you want to get a stack trace while `picom` is running, instead of after it crashes, you will have to temporarily pause the execution of `picom` in gdb. However, since picom takes over your screen, your screen won't be updated when picom is suspended by `gdb`. This can be a little bit confusing, but you can still type commands blindly and `gdb` will respond.
 
