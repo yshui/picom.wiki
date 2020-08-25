@@ -6,7 +6,9 @@
 * On 64-bit systems, Xlib will pad 32-bit property values to 64-bit when returning them. Presumably a short-sighted hack made during the 64-bit transition. This causes code inconsistencies.
 * If there are 10 ways to do something, X will do all 10, poorly, then add in some extras.
     1. And all 10 ways will be missing bits and pieces so you can't just use one of them, you have to use all of them.
-    2. Examples: the input system, the event system.
+    2. Examples:
+       1. Xinput and Xinput2. Instead of updating Xinput, a new extension is created. They have some overlaps, and Xinput2 in general does more. But actually Xinput2 cannot do everything Xinput can do.
+       2. The event system. Core events vs XGE.
 * Xkb
     * From the name of the request `XkbGetKbdByName`, any reasonable person would assume it is a read-only request that doesn't change any of the server states. WRONG! It updates the server keymap.
     * Only way to find out current keymap is read the `_XKB_RULE_NAMES` prop of the root window. Which is not guaranteed to reflect the true keymap because it can be modified by anyone without affecting the keymap.
