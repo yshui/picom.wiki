@@ -36,8 +36,8 @@
       ```
 * Inconsistent coordinate systems. The origin can be inside or outside of the window border.
     * XShape choose to use the top left corner inside the border as the origin. But the border _is_ part of a window's bounding shape! It has to use _negative_ coordinates to describe the border.
-* There's no way to stay up-to-date with the X server
-    * New notification could arrive while you are doing something to make your state stale. Therefore there is no way to know if what you get from a request is actually what you think you get.
+* There's no way to stay up-to-date with the X server, Xserver and the clients are inherently racy.
+    * New event could arrive while you are doing something to make your state stale. Therefore there is no way to know if the information you get from a query is actually what you think you get, or a request would do what you think it would do.
     * Sometimes, this makes XGrabServer necessary.
         * And before you make any requests, you have to process all relevant events already in queue, so those events won't cause unnecessary invalidation later.
         * Or, you can discard events in queue that are older than your requests. Except some information is only efficiently obtainable via events.
