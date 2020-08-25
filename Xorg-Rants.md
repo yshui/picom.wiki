@@ -47,3 +47,8 @@
     3. You sometimes have to WATCH LECTURES about certain X features to figure out how to use them, because there is zero documentation about them. Example: MIT-SHM fd passing.
 * Bugs
     1. Race conditions in event handling cause screen freeze when using compton (fixed)
+       * Details: the picom mainloop basically does this:
+         poll on the X connection, when it becomes readable, ask Xlib for events, handle them, update the screen, then go back to poll.
+         The bug is, in rare cases, Xlib will mistakenly ask xcb to read events into xcb's buffer, without realizing it. So it would tell picom there are no events, while there are actually events sitting in xcb's buffer.
+         This might not always be too bad. However, the type of Damage event used by picom is edge triggered, new events won't be generated until the old event is cleared. So, if picom goes to poll while there are Damage events sitting in xcb's buffer, picom won't get new Damage events even if the windows are being updated, causing the screen to appear frozen.
+         
