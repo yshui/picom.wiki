@@ -1,7 +1,5 @@
 * There are [wiki pages](https://www.x.org/wiki/guide/xlib-and-xcb/#mixingxlibxcbcalls) on fd.o that guarantee you xcb and xlib works together. NO THEY DO NOT!
-    1. If you for example let xcb manage the event queue, everything will break down.
-       1. Xlib will kill your program on any error reply from X server.
-       2. If you use DRI2, OpenGL won't work without an ugly hack
+    1. If you for example let xcb manage the event queue, a lot of things could break down. For example, if you OpenGL coupled with DRI2 won't work without an ugly hack
 * xcb has inherent thread unsafety baked in: https://gitlab.freedesktop.org/xorg/lib/libx11/-/issues/118
 * In the shape extension, you can specify the shape of a window using a bitmap, but you can't get that bitmap back. You can only get rectangles. (several times the amount of data sent in extreme cases).
     1. Lots of the X protocol shows how limited the machines were back when X11 is designed. But there are also things like this. 
