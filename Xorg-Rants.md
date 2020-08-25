@@ -5,7 +5,7 @@
 * xcb has inherent thread unsafety baked in: https://gitlab.freedesktop.org/xorg/lib/libx11/-/issues/118
 * In the shape extension, you can specify the shape of a window using a bitmap, but you can't get that bitmap back. You can only get rectangles. (several times the amount of data sent in extreme cases).
     1. Lots of the X protocol shows how limited the machines were back when X11 is designed. But there are also things like this. 
-* On 64-bit systems, Xlib will pad 32-bit property values to 64-bit when returning them. Presumably a short-sighted hack made during the 64-bit transition.
+* On 64-bit systems, Xlib will pad 32-bit property values to 64-bit when returning them. Presumably a short-sighted hack made during the 64-bit transition. This causes code inconsistencies.
 * If there are 10 ways to do something, X will do all 10, poorly, then add in some extras.
     1. And all 10 ways will be missing bits and pieces so you can't just use one of them, you have to use all of them.
     2. Examples: the input system, the event system.
