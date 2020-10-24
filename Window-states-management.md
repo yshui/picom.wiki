@@ -95,7 +95,7 @@ User can change this states via DBus
 
 ### Option based
 
-* corner_radius (#)
+* corner_radius (#480)
 
 #### Rule based
 
