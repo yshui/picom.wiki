@@ -128,6 +128,14 @@ These states are influenced by rules, as well as other window states and other o
 | blur_background | | Rule: `blur-background-exclude`,<br>Options: `wintypes.xxx.blur-background` |
 | focused | | Focus,<br>Rule: `focus-exclude`<br>Options: `mark_ewmh_focused`, `mark-ovredir-focused`, `wintypes.xxx.focus`<br>Other states: `focused_force` |
 
+## Image data
+
+Image data used for rendering, invalidated when some of the other window states change.
+
+| Name | Description | Source |
+|-|-|-|
+| shadow_image| backend dependent image data for the shadow | Geometry, `shadow`, ??? |
+| image | backend dependent image data for the window itself | Geometry, ??? |
 
 # Updating these states
 
