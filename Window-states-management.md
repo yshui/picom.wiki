@@ -16,6 +16,11 @@ These are window states tracked by the X server. They might or might not be stor
   <td><code>PropertyNotify</code>, only tells us if the property is changed or deleted, new property value not included</td>
 </tr>
 <tr>
+  <td>Attributes</td>
+  <td><a href="https://tronche.com/gui/x/xlib/window/attributes/#XSetWindowAttributes">Window attributes</a></td>
+  <td>Unavailable, but we also don't care. Except for the backing_pixmap of the root window, which is available via property, <code>_XROOTPMAP_ID</code> or <code>_XSETROOT_ID</code></td>
+</tr>
+<tr>
   <td>Geometry</td>
   <td>Window size and position</td>
   <td><code>ConfigureNotify</code>, fully available</td>
@@ -51,12 +56,59 @@ Each of these states almost directly corresponds to a raw window state. They are
 | Name | Description | Source |
 |-|-|-|
 | name | ICCCM/EWMH window name | Property, `_NET_WM_NAME` and `WM_NAME` |
+| g | Window geometry | Geometry |
 | stacking_rank | Number of windows above current window | Stacking order |
 | bounding_shape | | Shape |
 | bounding_shaped | Whether the current window is Shaped | Shape |
 | window_type | EWMH window types | Property, `_NET_WM_WINDOW_TYPE` |
 | leader | ICCCM window group leader | Property, `WM_CLIENT_LEADER` and `WM_TRANSIENT_FOR` |
 | focused | | Focus |
-| class_instance, class_general | ICCCM window classes | Property, `WM_CLASS` |
+| class_instance, <br>class_general | ICCCM window classes | Property, `WM_CLASS` |
 | role | ICCCM window role | Property, `WM_WINDOW_ROLE` |
-| opacity_prop | Desired opacity of window | Property, `_NET_WM_WINDOW_OPACITY` (not in EWMH) |
+| opacity_prop | Desired opacity of window | Property, `_NET_WM_WINDOW_OPACITY` (not in EWMH),<br>can be set on the WM frame, or on the client window |
+| frame_extents | Size of the window manager frame | Property, `_NET_FRAME_EXTENTS` |
+| prop_shadow | Whether a shadow is desired for this window | Property, `_COMPTON_SHADOW` |
+
+## Derived window states
+
+These states are derived from raw X states.
+
+### Not user controlled
+
+These states aren't influenced by the user directly
+
+| Name | Description | Source |
+|-|-|-|
+| state | Mostly correspond to X window states (mapped/unmapped/etc.),<br>but because of fading, also includes transitional states | Viewability |
+| mode | Whether the window is transparent, frame transparent, or completely opaque | Property, and window pixel format |
+| in_openclose | Whether the window is in open/close state, in other words,<br>whether the window is mapped for the first time, or just destroyed. | Viewability |
+| opacity | Current window opacity | `state`, and fading progress |
+| opacity_target | Target window opacity | `state` (??) |
+
+### DBus states
+
+User can change this states via DBus
+
+* fade_force
+* shadow_force
+* invert_color_force
+
+### Option based
+
+* corner_radius (#)
+
+#### Rule based
+
+| Name | Description | Source |
+|-|-|-|
+| opacity_is_set,<br>opacity_set| user defined opacity value | `opacity-rule` option |
+| 
+
+#### Indirectly rule based
+
+These states are influenced by rules
+
+| Name | Description | Source |
+|-|-|-|
+| widthb, heightb | Window size, including the shadow if there is one | Geometry, Property, shadow_exclude |
+
