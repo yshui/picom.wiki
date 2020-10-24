@@ -108,7 +108,7 @@ Options themselves can't change, only change in other factors would cause these 
 
 #### Rule based
 
-All rule based states also derives from window Property.
+All rule based states also derive from window Properties.
 
 | Name | Description | Source |
 |-|-|-|
