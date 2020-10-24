@@ -87,7 +87,7 @@ These states aren't influenced by the user directly
 
 ### DBus states
 
-User can change this states via DBus
+User can change these states via DBus
 
 * fade_force
 * shadow_force
