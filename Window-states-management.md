@@ -23,7 +23,7 @@ These are window states tracked by the X server. They might or might not be stor
 <tr>
   <td>Geometry</td>
   <td>Window size and position</td>
-  <td><code>ConfigureNotify</code>, fully available</td>
+  <td><code>ConfigureNotify</code>, fully available. But this information is only needed when rendering, so we could aggregate updates between renders</td>
 </tr>
 <tr>
   <td>Shape</td>
