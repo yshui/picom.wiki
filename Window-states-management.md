@@ -150,3 +150,5 @@ In the X critical section, window states should be updated in this order:
 * Updated properties are retrieved from the X server. Mirrored states based on the properties will be updated. (XXX: would window size/shape depend on properties?)
 * Rules are re-evaluated
 * All other states are updated accordingly.
+
+There is a special case, where a window receives a bunch of updates, and is then destroyed before the next X critical section. `ev_handle` will initiate the destroy sequence (fade out, etc.), and that should clear some (or all?) of the updates previously queued by `ev_handle`, because none of the raw window states will be available from X after the window is destroyed.
