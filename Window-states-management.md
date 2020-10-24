@@ -62,12 +62,12 @@ Each of these states almost directly corresponds to a raw window state. They are
 | bounding_shaped | Whether the current window is Shaped | Shape |
 | window_type | EWMH window types | Property, `_NET_WM_WINDOW_TYPE` |
 | leader | ICCCM window group leader | Property, `WM_CLIENT_LEADER` and `WM_TRANSIENT_FOR` |
-| focused | | Focus |
 | class_instance, <br>class_general | ICCCM window classes | Property, `WM_CLASS` |
 | role | ICCCM window role | Property, `WM_WINDOW_ROLE` |
 | opacity_prop | Desired opacity of window | Property, `_NET_WM_WINDOW_OPACITY` (not in EWMH),<br>can be set on the WM frame, or on the client window |
 | frame_extents | Size of the window manager frame | Property, `_NET_FRAME_EXTENTS` |
 | prop_shadow | Whether a shadow is desired for this window | Property, `_COMPTON_SHADOW` |
+| client_win | The client window of the window manager frame | Hierarchy |
 
 ## Derived window states
 
@@ -92,23 +92,53 @@ User can change this states via DBus
 * fade_force
 * shadow_force
 * invert_color_force
+* focused_force
 
 ### Option based
 
-* corner_radius (#480)
+Options themselves can't change, only change in other factors would cause these states to change.
+
+| Name | Option |
+|-|-|
+| corner_radius ([#480](https://github.com/yshui/picom/pull/480)) | |
+| frame_opacity | `frame-opacity` |
+| shadow_opacity | `frame-opacity`, and `shadow-opacity` |
+| shadow_dx, shadow_dy,<br>shadow_width, shadow_height | various shadow options |
+| dim | `inactive-dim`, and current window state, and Focus |
 
 #### Rule based
 
+All rule based states also derives from window Property.
+
 | Name | Description | Source |
 |-|-|-|
-| opacity_is_set,<br>opacity_set| user defined opacity value | `opacity-rule` option |
-| 
+| opacity_is_set,<br>opacity_set| user defined opacity value | `opacity-rule` |
+| fade_exclude | | `fade-exclude` |
+
 
 #### Indirectly rule based
 
-These states are influenced by rules
+These states are influenced by rules, as well as other window states and other options
 
 | Name | Description | Source |
 |-|-|-|
-| widthb, heightb | Window size, including the shadow if there is one | Geometry, Property, shadow_exclude |
+| invert_color | | Rule: `invert-color-include`<br>Other states: `invert_color_force` |
+| shadow | | Rule: `shadow-exclude`,<br>Options: `wintypes.xxx.shadow`, `shadow-ignore-shaped`<br>Other states: `shadow_force`, `prop_shadow` |
+| widthb, heightb | Window size, including the shadow if there is one | Geometry, `shadow`, `shadow_{dx,dy,width,height}` |
+| blur_background | | Rule: `blur-background-exclude`,<br>Options: `wintypes.xxx.blur-background` |
+| focused | | Focus,<br>Rule: `focus-exclude`<br>Options: `mark_ewmh_focused`, `mark-ovredir-focused`, `wintypes.xxx.focus`<br>Other states: `focused_force` |
 
+
+# Updating these states
+
+Window state changes start from `ev_handle`, which handles events sent by the X server. `ev_handle` will update window states from what is available in the event itself, then mark the window for further processing in the X critical section.
+
+Information stored in the X server has to be queried in the X critical section, otherwise we are prone to race conditions with other X clients. 
+
+In the X critical section, window states should be updated in this order:
+
+* Client windows of window manager frames are updated based on hierarchy information. This is done first, because later updates might require accurate client window information.
+* Window size, position and shape are updated, and added to damage.
+* Updated properties are retrieved from the X server. Mirrored states based on the properties will be updated. (XXX: would window size/shape depend on properties?)
+* Rules are re-evaluated
+* All other states are updated accordingly.
