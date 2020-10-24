@@ -47,7 +47,7 @@ There are also states concerning relationships between windows
 | Name | Description | Availability in events |
 |-|-|-|
 |Stacking order|The order of how windows are stacked on top of each other|`ConfigureNotify` and `CirculateNotify`, fully available|
-|Hierarchy| The tree structure formed by X windows. `picom` only really cares about toplevel windows, but we still need to keep track of hierarchy changes | `ReparentNotify`, fully available. But if a previously non-toplevel window becomes toplevel, all of its other states won't be available|
+|Hierarchy| The tree structure formed by X windows. `picom` only really cares about toplevel windows, but we still need to keep track of hierarchy changes | `ReparentNotify`, fully available. But if a previously non-toplevel window becomes toplevel; or if a previous child of an unviewable window is reparented to a viewable window, all of its other states won't be available|
 
 ## Mirrored raw states
 
