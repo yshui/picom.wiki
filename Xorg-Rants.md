@@ -51,4 +51,4 @@
          poll on the X connection, when it becomes readable, ask Xlib for events, handle them, update the screen, then go back to poll.
          The bug is, when asked for events, Xlib mistakenly ask xcb to read events into xcb's buffer, without realizing it. If, in rare cases, an event happens to arrive at exactly this point, it will be read into xcb's without Xlib knowing about it. So it would tell picom there are no events, while there are actually events sitting in xcb's buffer.
          This might not always be too bad. However, the type of Damage event used by picom is edge triggered, new events won't be generated until the old event is cleared. So, if picom goes to poll while there are Damage events sitting in xcb's buffer, it won't get new Damage events even if the windows are being updated, causing the screen to appear frozen.
-         
+* https://www.youtube.com/watch?v=RIctzAQOe44
