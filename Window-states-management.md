@@ -155,7 +155,7 @@ There is a special case, where a window receives a bunch of updates, and is then
 
 ### Update 1
 
-Above is generally true for viewable windows, however, if a window is not visible, we don't really need to keep its states up-to-date, as it won't be seen anyway.
+Above is generally true for visible windows, however, if a window is not visible, we don't really need to keep its states up-to-date, as it won't be seen anyway.
 
 Essentially, in `ev_handle`, all window will be treated the same, viewable or not. But updates queued by `ev_handle` won't be processed if the window is not visible, and will be processed all at once when the window become visible. This way we don't need take special care around these windows in state update functions, and should make things easier to reason about.
 
