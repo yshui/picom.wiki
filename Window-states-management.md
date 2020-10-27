@@ -152,3 +152,13 @@ In the X critical section, window states should be updated in this order:
 * All other states are updated accordingly.
 
 There is a special case, where a window receives a bunch of updates, and is then destroyed before the next X critical section. `ev_handle` will initiate the destroy sequence (fade out, etc.), and that should clear some (or all?) of the updates previously queued by `ev_handle`, because none of the raw window states will be available from X after the window is destroyed.
+
+### Update 1
+
+Above is generally true for viewable windows, however, if a window is not visible, we don't really need to keep its states up-to-date, as it won't be seen anyway.
+
+Essentially, in `ev_handle`, all window will be treated the same, viewable or not. But updates queued by `ev_handle` won't be processed if the window is not visible, and will be processed all at once when the window become visible. This way we don't need take special care around these windows in state update functions, and should make things easier to reason about.
+
+But this creates a chicken and egg problem: if we don't process updates, how could we know if a window has become visible? To solve this problem, we have to declare a set of window states to be "visibility related", and will be updated for all windows. If we want to get philosophical about what actually is "visibility related", things will get really complicated. So right now we only treat the `state` variable as visibility related.
+
+If a window is `UNMAPPING`, `UNMAPPED`, or `DESTROYING`, it should be treated as not visible; otherwise it is visible. Transitional states are a bit tricky, but I think this is correct. An unmapping or destroying window should retain its last appearance. In other words, the window itself is not visible anymore, what the user sees is an illusion presented by the compositor.
