@@ -29,6 +29,10 @@ void main() {
 
 **Description:** This shader restricts all windows to a certain colorscheme, by default Nord.
 
+**Screenshot:**
+
+[![shader-nord.jpg](https://i.postimg.cc/7ZB2dtXq/shader-nord.jpg)](https://postimg.cc/WdkzJnQy)
+
 ```glsl
 // The Nord colorscheme is used by default, 
 // but you can make your own by changing `colors`
@@ -140,5 +144,77 @@ void main() {
 	gl_FragColor.r = p[0] * c.r + p[1] * c.g + p[2] * c.b;
 	gl_FragColor.g = p[2] * c.r + p[0] * c.g + p[1] * c.b;
 	gl_FragColor.b = p[1] * c.r + p[2] * c.g + p[0] * c.b;
+}
+```
+
+
+## Color-preserving Invert
+
+**Author:** [@KiranWells](https://github.com/KiranWells)
+
+**Description:** This shader preserves the colors of an image when inverting the value. It allows the invert flag to be used without causing an unsightly neon mess. This helps preserve the look of pictures and things while keeping the high contrast look. ***Note: this shader has no effect unless the*** `invert_color` ***flag is set to true. To permanently enable it, replace the if statement to always be true.***
+
+**Screenshot:** 
+
+[![invert-shader.jpg](https://i.postimg.cc/02jxZt6Y/invert-shader.jpg)](https://postimg.cc/14kL3rrX)
+
+```glsl
+// Changes the behavior of inverting color to preserve the hue
+// In other words, the invert flag will now only invert the 
+// lightness value. This helps preserve the look of pictures and
+// things while keeping the high contrast look.
+
+uniform float opacity;
+uniform bool invert_color;
+uniform sampler2D tex;
+
+#define pi 3.14159265358979323846264
+
+// adapted from https://stackoverflow.com/questions/9234724/how-to-change-hue-of-a-texture-with-glsl
+vec3 hue_rotate(in vec3 c, in float hueAdjust) {
+  const vec4  kRGBToYPrime = vec4 (0.299, 0.587, 0.114, 0.0);
+  const vec4  kRGBToI     = vec4 (0.596, -0.275, -0.321, 0.0);
+  const vec4  kRGBToQ     = vec4 (0.212, -0.523, 0.311, 0.0);
+
+  const vec4  kYIQToR   = vec4 (1.0, 0.956, 0.621, 0.0);
+  const vec4  kYIQToG   = vec4 (1.0, -0.272, -0.647, 0.0);
+  const vec4  kYIQToB   = vec4 (1.0, -1.107, 1.704, 0.0);
+
+  vec4    color   = vec4(c, 1.0);
+
+  // Convert to YIQ
+  float   YPrime  = dot (color, kRGBToYPrime);
+  float   I      = dot (color, kRGBToI);
+  float   Q      = dot (color, kRGBToQ);
+
+  // Calculate the hue and chroma
+  float   hue     = atan (Q, I);
+  float   chroma  = sqrt (I * I + Q * Q);
+
+  // Make the adjustments
+  hue += hueAdjust * 2. * pi;
+
+  // Convert back to YIQ
+  Q = chroma * sin (hue);
+  I = chroma * cos (hue);
+
+  // Convert back to RGB
+  vec4    yIQ   = vec4 (YPrime, I, Q, 0.0);
+  color.r = dot (yIQ, kYIQToR);
+  color.g = dot (yIQ, kYIQToG);
+  color.b = dot (yIQ, kYIQToB);
+
+  return color.rgb;
+}
+
+void main() {
+	vec4 c = texture2D(tex, gl_TexCoord[0].xy);
+	
+	if (invert_color) {
+		c.xyz = 1.0 - c.xyz;
+		c.xyz = hue_rotate(c.xyz, 0.5);
+	}
+	c *= opacity;
+  gl_FragColor = vec4(c);
 }
 ```
