@@ -22,7 +22,7 @@ It's sometimes helpful to know exactly what picom is trying to render. To captur
 
 Here is a brief instruction about using apitrace.
 
-To capture a trace with apitrace, you simply start picom by prepending `apitrace trace` to your picom command. For example, if you start picom by run `picom`, you should instead run `apitrace trace picom`. It might also be helpful to enable trace logging for picom, like this `picom --log-level=trace`, to include more information in the trace.
+To capture a trace with apitrace, you start picom by prepending `apitrace trace` to your picom command. For example, if you start picom by run `picom`, you should instead run `apitrace trace picom`. It might also be helpful to enable trace logging for picom, like this `picom --log-level=trace`, to include more information in the trace.
 
 After you finish, quit picom, and you will find a file named `picom.trace` in the current directory. That's what you need to upload.
 
