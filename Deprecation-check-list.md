@@ -3,7 +3,7 @@
 - [ ] Remove option variable from config.h
 - [ ] Remove old usage message from options.c
   - [ ] If added a replacement, add new usage message
-- [ ] Remove usage info from man/compton.1.asciidoc
+- [ ] Remove usage info from man/picom.1.asciidoc
   - [ ] If added a replacement, add new usage info
-- [ ] Remove the use of the deprecated option from compton.sample.conf
+- [ ] Remove the use of the deprecated option from picom.sample.conf
   - [ ] If added a replacement, add new example
