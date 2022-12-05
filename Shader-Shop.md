@@ -243,23 +243,22 @@ Can't post screenshots, sorry.
  * Be advised - it's very power hungry, so good graphics card is necessary for relatively smooth experience (perhaps gaming card).
  *
  * Written while celebrating the expiration of patents, covering subpixel graphics layout.
- * Subpixel FSAA makes it look like CRT analogue display display.
+ * Subpixel FSAA makes it look like CRT analogue display.
  *
  * Principle:
  * - XRandr sets virtual display resolutions 3x higher than physical (for popular rgb layouts, supported by freetype).
  * - Picom applies shader, which filters content so, that Xrandr can just pick pixels using nearest-neighbor scaling mode.
  *
  * Configuration notes:
- * - font subpixel rendering is of no use - will be unnoticeable, also this shader has own subpixel filter.
+ * - font subpixel rendering is of no use with shader's antialiasing filter - greyscale antialiasing would be best.
+ *   Or you could completely disable AA, to get most crisp look, still with FSAA (though lower quality than freetype own subpixel antialiasing).
  * - disable both compositing and its effects until you test performance.
- * - There are multiple filters available.
- * - Functions, implementing separated stages, mention stage number in function name. Need to be moved to separate files for proper use.
+ * - There are multiple filters available, mostly for fun, implementing few greyscale antialiasing filtering methods.
  *
  * WARNING:
  * This shader is meaned to be applied to screen instead of windows.
  * - Lack of this support makes problem using 'wx_3fold', which skips pixels, discarded on downscale, thus increasing performance.
  * - Less effective when applied to windows instead of screen.
- * Also multiple stages may be still not supported.
  *
  * Example ~/.xprofile:
  * ############################
@@ -284,7 +283,7 @@ Can't post screenshots, sorry.
 /** Flag to skip positions to be ignored by following nearest filter.
  ** Only for 3-fold window position (best if applied to pre-xrandr screen composition). */
 
-#define FUNC 4
+#define FUNC 0
 /** Filter function choice
  ** 0 - 3x3 averaging + subpixel
  ** 1 - 3x3 averaging (default)
@@ -301,10 +300,19 @@ Can't post screenshots, sorry.
 	#define LCD_HORZ 1
 	//#define LCD_VERT 1
 #endif
+ 
 
-#define STAGE 0 /** Choice: 0 (single pass version), 1, 2 */
+/*********** Implementations ***********************/
 
-/**********************************/
+/** Development note:
+ ** When 'wx_3fold' is enabled, square kernels up to 3x3 performance doesn't improve from splitting to per-axis stages.
+ ** However, with Kawase sampling method, taking two texels in one read per axis (4 for area read) - this increases up to
+ ** 7x7 for square kernels and 5x3 for subpixel layouts, supported by freetype/fontconfig.
+ **
+ ** Although Kawase method would be totally unusable for exotic 2d subpixel layouts, requiring precise sampling in all direction.
+ ** However, 2x2 layouts (most comfortable due to even size in both directions), using 4x4 kernels, would be just on par with split version.
+ **
+ ** I really expect full-screen post-processing support in picom. */
 
 vec4 default_post_processing(vec4 c);
 
@@ -313,18 +321,9 @@ uniform sampler2D tex;
 
 #if wx_3fold
 	const vec4 skip_color = vec4(0.0, 0.0, 0.0, 1.0); // Uncomment when used
-	#define wx_3fold_cond_x (int( texcoord.x) % 3 == 1)
-	#define wx_3fold_cond_y (int( texcoord.y) % 3 == 1)
-	#define wx_3fold_cond_xy (wx_3fold_cond_x && wx_3fold_cond_y)
-	#define wx_3fold_cond_yx (wx_3fold_cond_y && wx_3fold_cond_x)
-#else
-	#define wx_3fold_cond_x  1
-	#define wx_3fold_cond_y  1
-	#define wx_3fold_cond_xy 1
-	#define wx_3fold_cond_yx 1
 #endif
 
-/******************** Subpixel: horizontal RGB format ************************/
+/********** Subpixel: linear RGB stripe format + pixel-wide averaging ***********/
 #if FUNC == 0
 
 #if defined LCD_HORZ
@@ -350,9 +349,6 @@ uniform sampler2D tex;
 	array[ shift+1 ].lcd_ch_last = array[ shift+2 ].lcd_ch_last; \
 	array[ shift+2 ].lcd_ch_last = array[ shift+3 ].lcd_ch_last; \
 	array[ shift+3 ].lcd_ch_last = array[ shift+4 ].lcd_ch_last;
-
-/**************************** One-pass variant *****************************/
-#if STAGE == 0
 
 vec4 window_shader()
 {
@@ -392,50 +388,6 @@ vec4 window_shader()
 }
 #endif
 
-/***************************** Stage-1 *****************************/
-#if STAGE == 1
-
-vec4 window_shader()
-{
-#if wx_3fold
-	if (int( texcoord.sub_y) % 3 != 1)
-		return skip_color;
-#endif
-	ivec2 tex_size = textureSize( tex, 0);
-	float sub_x = texcoord.sub_x / tex_size.sub_x;
-	return (texture( tex, vec2( sub_x, (texcoord.sub_y - 2.0/3) / tex_size.sub_y)) +
-	        texture( tex, vec2( sub_x, (texcoord.sub_y + 2.0/3) / tex_size.sub_y)) ) / 2;
-}
-#endif
-
-/***************************** Stage-2 *****************************/
-#if STAGE == 2
-
-vec4 window_shader()
-{
-	int x = int( texcoord.x);
-#if wx_3fold
-	if (int( texcoord.x) % 3 != 1)
-		return skip_color;
-	if (int( texcoord.y) % 3 != 1)
-		return skip_color;
-#endif
-	ivec2 p = ivec2( texcoord);
-	p.sub_x -= 2
-	vec4 c[5];
-	c[0] = texelFetch( tex, p, 0); p.sub_x++;
-	c[1] = texelFetch( tex, p, 0); p.sub_x++;
-	c[2] = texelFetch( tex, p, 0); p.sub_x++;
-	c[3] = texelFetch( tex, p, 0); p.sub_x++;
-	c[4] = texelFetch( tex, p, 0);
-
-	lcd_mix_box3( c, 0);
-
-	return (c[1] + c[2] + c[3]) / 3;
-}
-#endif
-#endif
-
 /***************************** Greyscale: 3x3 box *****************************/
 #if FUNC == 1
 
@@ -458,9 +410,6 @@ vec4 window_shader()
 /************************ Greyscale: 5x5 (bi)linear **************************/
 #if FUNC == 2
 
-/***************************** One-pass variant *****************************/
-#if STAGE == 0
-
 vec4 window_shader()
 {
 #if wx_3fold
@@ -480,40 +429,6 @@ vec4 window_shader()
 	        texture( tex, vec2( (texcoord.x        ) / tex_size.x, (texcoord.y + 4.0/3) / tex_size.y)) +
 	        texture( tex, vec2( (texcoord.x + 4.0/3) / tex_size.x, (texcoord.y + 4.0/3) / tex_size.y)) ) / 9;
 }
-
-/***************************** Stage-1 *****************************/
-#elif STAGE == 1
-
-vec4 window_shader()
-{
-#if wx_3fold
-	if (int( texcoord.y) % 3 != 1)
-		return skip_color;
-#endif
-	ivec2 tex_size = textureSize( tex, 0);
-	float x = texcoord.x / tex_size.x;
-	return (texture( tex, vec2( x, (texcoord.y - 4.0/3) / tex_size.y)) +
-	        texture( tex, vec2( x, (texcoord.y        ) / tex_size.y)) +
-	        texture( tex, vec2( x, (texcoord.y + 4.0/3) / tex_size.y)) ) / 3;
-}
-
-/***************************** Stage-2 *****************************/
-#elif STAGE == 2
-
-vec4 window_shader()
-{
-#if wx_3fold
-	if (int( texcoord.y) % 3 != 1)
-		return skip_color;
-#endif
-	ivec2 tex_size = textureSize( tex, 0);
-	float y = texcoord.y / tex_size.y;
-	return (texture( tex, vec2( (texcoord.x - 4.0/3) / tex_size.x, y)) +
-	        texture( tex, vec2( (texcoord.x        ) / tex_size.x, y)) +
-	        texture( tex, vec2( (texcoord.x + 4.0/3) / tex_size.x, y)) ) / 3;
-}
-
-#endif
 #endif
 
 /***************************** Greyscale: 5x5 sine wave interpolation  *****************************/
@@ -528,9 +443,6 @@ vec4 window_shader()
 //
 // Kawase sampling distribution per dimension:
 // sampling pos:  1/2 - (c1/c2) / (1 + c1/c2) => −0.25 => (+1+0.5) => 1.25
-
-/***************************** One-pass variant *****************************/
-#if STAGE == 0
 
 vec4 window_shader()
 {
@@ -553,44 +465,9 @@ vec4 window_shader()
 }
 
 #endif
-/***************************** Stage-1 *****************************/
-#if STAGE == 1
-
-vec4 window_shader()
-{
-#if wx_3fold
-	if (int( texcoord.y) % 3 != 1)
-		return skip_color;
-#endif
-	ivec2 tex_size = textureSize( tex, 0);
-	float x = texcoord.x / tex_size.x;
-	return (texture( tex, vec2( x, (texcoord.y - 1.25) / tex_size.y)) +
-	        texture( tex, vec2( x, (texcoord.y       ) / tex_size.y)) +
-	        texture( tex, vec2( x, (texcoord.y + 1.25) / tex_size.y)) ) / 3;
-}
-
-#endif
-/***************************** Stage-2 *****************************/
-#if STAGE == 2
-
-vec4 window_shader()
-{
-#if wx_3fold
-	if (int( texcoord.y) % 3 != 1)
-		return skip_color;
-#endif
-	ivec2 tex_size = textureSize( tex, 0);
-	float y = texcoord.y / tex_size.y;
-	return (texture( tex, vec2( (texcoord.x - 1.25) / tex_size.x, y)) +
-	        texture( tex, vec2( (texcoord.x       ) / tex_size.x, y)) +
-	        texture( tex, vec2( (texcoord.x + 1.25) / tex_size.x, y)) ) / 3;
-}
-
-#endif
-#endif
 
 /***************************** Greyscale: 7x7 sine wave interpolation  *****************************/
-/***************************** (kernel sampling - averaged integrals)  *****************************/
+/************************ (kernel sampling - pixel area average integration)  **********************/
 #if FUNC == 4
 // Single wave fragment spans from one pixel center right to neighbor.
 // Same is about its kernel.
@@ -608,10 +485,6 @@ vec4 window_shader()
 // multipliers: (c1 / 2 + c2), (c3 + c4) = [0.4091549431, 0.09084505691]
 // distance:    (c2/c1*2) / (c2/c1*2+1)-1/2 = 0.5 + 0.1018359117 = 0.6018359117
 //              -(c3/c4)  /-(c3/c4 + 1)-1/2 = 2.5 - 0.4586563990 = 2.041343601
-
-/***************************** One-pass variant *****************************/
-
-#if STAGE == 0
 
 vec4 window_shader()
 {
@@ -644,44 +517,6 @@ vec4 window_shader()
 	return col;
 }
 
-/***************************** Stage-1 *****************************/
-
-#elif STAGE == 1
-
-vec4 window_shader()
-{
-#if wx_3fold
-	if (int( texcoord.y) % 3 != 1)
-		return skip_color;
-#endif
-	ivec2 tex_size = textureSize( tex, 0);
-	float y = texcoord.y / tex_size.y;
-	return (texture( tex, vec2( (texcoord.x - 0.6018359117) / tex_size.x, y)) +
-	        texture( tex, vec2( (texcoord.x + 0.6018359117) / tex_size.x, y)) ) * 0.4091549431 +
-	       (texture( tex, vec2( (texcoord.x - 2.041343601 ) / tex_size.x, y)) +
-	        texture( tex, vec2( (texcoord.x + 2.041343601 ) / tex_size.x, y)) ) * 0.09084505691;
-}
-
-/***************************** Stage-2 *****************************/
-#elif STAGE == 2
-
-vec4 window_shader()
-{
-#if wx_3fold
-	if (int( texcoord.x) % 3 != 1)
-		return skip_color;
-	if (int( texcoord.y) % 3 != 1)
-		return skip_color;
-#endif
-	ivec2 tex_size = textureSize( tex, 0);
-	float x = texcoord.x / tex_size.x;
-	return (texture( tex, vec2( x, (texcoord.y - 0.6018359117) / tex_size.y)) +
-	        texture( tex, vec2( x, (texcoord.y + 0.6018359117) / tex_size.y)) ) * 0.4091549431 +
-	       (texture( tex, vec2( x, (texcoord.y - 2.041343601 ) / tex_size.y)) +
-	        texture( tex, vec2( x, (texcoord.y + 2.041343601 ) / tex_size.y)) ) * 0.09084505691;
-}
-
-#endif
 #endif
 ```
 
