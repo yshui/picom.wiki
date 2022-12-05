@@ -231,7 +231,11 @@ Principle:
 
 ***Be advised:*** *it's very power hungry, which can overheat system, turn PC into toster, scramble cocroaches... (you were warned).*
 
-Can't post screenshots, sorry.
+**Screenshot:**
+
+***Note:*** *Make sure it's displayed pixel to pixel on your monitor and its subpixel layout matches to horizontal RGB. For rotated variants, still supported by fontconfig, such as BGR or both, but vertical, this may be solved by rotating the screenshot.*
+
+[![downscale-hrgb.png](https://imgur.com/ZDv5a49.png)](https://imgur.com/ZDv5a49.png)
 
 <details>
   <summary>Code: downscale-filter.glsl</summary>
@@ -386,8 +390,8 @@ vec4 window_shader()
 	}
 	return accum / 6;
 }
-#endif
 
+#endif
 /***************************** Greyscale: 3x3 box *****************************/
 #if FUNC == 1
 
@@ -405,8 +409,8 @@ vec4 window_shader()
 	        texture( tex, vec2( (texcoord.x + 2.0/3) / tex_size.x, (texcoord.y - 2.0/3) / tex_size.y)) +
 	        texture( tex, vec2( (texcoord.x + 2.0/3) / tex_size.x, (texcoord.y + 2.0/3) / tex_size.y)) ) / 4;
 }
-#endif
 
+#endif
 /************************ Greyscale: 5x5 (bi)linear **************************/
 #if FUNC == 2
 
@@ -429,11 +433,10 @@ vec4 window_shader()
 	        texture( tex, vec2( (texcoord.x        ) / tex_size.x, (texcoord.y + 4.0/3) / tex_size.y)) +
 	        texture( tex, vec2( (texcoord.x + 4.0/3) / tex_size.x, (texcoord.y + 4.0/3) / tex_size.y)) ) / 9;
 }
-#endif
 
+#endif
 /***************************** Greyscale: 5x5 sine wave interpolation  *****************************/
 /***************************** (kernel sampling - single point)  ***********************************/
-#if FUNC == 3
 // Single wave fragment spans from one pixel center right to neighbor.
 // Same is about its kernel.
 // function: (cos(x*pi)+1)/2
@@ -443,6 +446,7 @@ vec4 window_shader()
 //
 // Kawase sampling distribution per dimension:
 // sampling pos:  1/2 - (c1/c2) / (1 + c1/c2) => −0.25 => (+1+0.5) => 1.25
+#if FUNC == 3
 
 vec4 window_shader()
 {
@@ -465,10 +469,8 @@ vec4 window_shader()
 }
 
 #endif
-
 /***************************** Greyscale: 7x7 sine wave interpolation  *****************************/
 /************************ (kernel sampling - pixel area average integration)  **********************/
-#if FUNC == 4
 // Single wave fragment spans from one pixel center right to neighbor.
 // Same is about its kernel.
 // function: (cos(x*pi)+1)/2
@@ -485,6 +487,7 @@ vec4 window_shader()
 // multipliers: (c1 / 2 + c2), (c3 + c4) = [0.4091549431, 0.09084505691]
 // distance:    (c2/c1*2) / (c2/c1*2+1)-1/2 = 0.5 + 0.1018359117 = 0.6018359117
 //              -(c3/c4)  /-(c3/c4 + 1)-1/2 = 2.5 - 0.4586563990 = 2.041343601
+#if FUNC == 4
 
 vec4 window_shader()
 {
