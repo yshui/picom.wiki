@@ -233,7 +233,7 @@ Principle:
 
 **Screenshot:**
 
-***Note:*** *Make sure it's displayed pixel to pixel on your monitor and its subpixel layout matches to horizontal RGB. For rotated variants, still supported by fontconfig, such as BGR or both, but vertical, this may be solved by rotating the screenshot.*
+***Note:*** *This screenshot represents what screnshot programs can get in such configuration - hi-res image before xrandr input, right after shader. Best way to watch it is in 33.(3)% scale without antialiasing (nearest neighbor filter). For now I don't know better way, than in gimp.*
 
 [![downscale-hrgb.png](https://imgur.com/ZDv5a49.png)](https://imgur.com/ZDv5a49.png)
 
