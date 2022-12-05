@@ -296,13 +296,17 @@ Principle:
  ** 4 - 7x7 cosine (kernel sampling - averaging via integration) */
 #if FUNC == 0
 
-	// Subpixel order choice
-	#define LCD_RGB 1
-	//#define LCD_BGR 1
+	/* Subpixel order choice */
+	#define LCD_RGB
+	//#define LCD_BGR
 
-	// Subpixel layout orientation
-	#define LCD_HORZ 1
-	//#define LCD_VERT 1
+	/* Subpixel layout orientation */
+	#define LCD_HORZ
+	//#define LCD_VERT
+	
+	/* Customize subpixel shift in pixel width in range 0..1/3.
+	 * default: simple channel move (exactly as 1.0/3) */
+	//#define shift (0.25)
 #endif
  
 
@@ -339,20 +343,12 @@ uniform sampler2D tex;
 #endif
 
 #if defined LCD_RGB
-	#define lcd_ch_1st  r
-	#define lcd_ch_last b
+	#define ch_1st  r
+	#define ch_last b
 #elif defined LCD_BGR
-	#define lcd_ch_1st  b
-	#define lcd_ch_last r
+	#define ch_1st  b
+	#define ch_last r
 #endif
-
-#define lcd_mix_box3( array, shift)                              \
-	array[ shift+3 ].lcd_ch_1st  = array[ shift+2 ].lcd_ch_1st;  \
-	array[ shift+2 ].lcd_ch_1st  = array[ shift+1 ].lcd_ch_1st;  \
-	array[ shift+1 ].lcd_ch_1st  = array[ shift+0 ].lcd_ch_1st;  \
-	array[ shift+1 ].lcd_ch_last = array[ shift+2 ].lcd_ch_last; \
-	array[ shift+2 ].lcd_ch_last = array[ shift+3 ].lcd_ch_last; \
-	array[ shift+3 ].lcd_ch_last = array[ shift+4 ].lcd_ch_last;
 
 vec4 window_shader()
 {
@@ -384,8 +380,21 @@ vec4 window_shader()
 		read_texel(3, sub_x);
 		read_texel(4, sub_x);
 	#undef read_texel
-	
-		lcd_mix_box3( c, 0);
+	#if defined shift
+		c[3].ch_1st  = (1.0 - shift * 3) * c[3].ch_1st  + (shift * 3) * c[2].ch_1st;
+		c[2].ch_1st  = (1.0 - shift * 3) * c[2].ch_1st  + (shift * 3) * c[1].ch_1st;
+		c[1].ch_1st  = (1.0 - shift * 3) * c[1].ch_1st  + (shift * 3) * c[0].ch_1st;
+		c[1].ch_last = (1.0 - shift * 3) * c[1].ch_last + (shift * 3) * c[2].ch_last;
+		c[2].ch_last = (1.0 - shift * 3) * c[2].ch_last + (shift * 3) * c[3].ch_last;
+		c[3].ch_last = (1.0 - shift * 3) * c[3].ch_last + (shift * 3) * c[4].ch_last;
+	#else
+		c[3].ch_1st  = c[2].ch_1st;
+		c[2].ch_1st  = c[1].ch_1st;
+		c[1].ch_1st  = c[0].ch_1st;
+		c[1].ch_last = c[2].ch_last;
+		c[2].ch_last = c[3].ch_last;
+		c[3].ch_last = c[4].ch_last;
+	#endif
 		accum += (c[1] + c[2] + c[3]);
 	}
 	return accum / 6;
