@@ -235,7 +235,7 @@ Principle:
 
 ***Note:*** *This screenshot is made for horizontal RGB subpixel layout, supported by fontconfig. For bgr or vertical variants try to rotate to 90, 180 or 270 deg.*
 
-![subpixel-screenshot-4-in-1 zopfli](https://user-images.githubusercontent.com/3896190/206047306-b0ba5662-4793-43c7-95b5-16303eb08eee.png)
+[![subpixel-screenshot-4-in-1 zopfli](https://user-images.githubusercontent.com/3896190/206047306-b0ba5662-4793-43c7-95b5-16303eb08eee.png)](https://user-images.githubusercontent.com/3896190/206047306-b0ba5662-4793-43c7-95b5-16303eb08eee.png)
 
 <details>
   <summary>Code: downscale-filter.glsl</summary>
