@@ -243,26 +243,30 @@ Principle:
 ```glsl
 #version 330
 /**
- * This shader allowes to get fullscreen subpixel antialiasing in X11 window system with XRandr assistance.
- * Written while celebrating the expiration of patents, covering subpixel graphics layout.
- * Subpixel FSAA makes it look like CRT analogue display.
- * Current version uses sharpening to get as crisp look as from freetype itself.
+ * Goal: Fullscreen subpixel antialiasing filter.
  *
- * It's very power hungry, so good graphics card is necessary for relatively smooth experience (perhaps gaming card).
+ * Motivation:
+ * - Natural, smooth look.
+ *   See https://entropymine.com/imageworsener/subpixel (note: there's image, useful to calibrate subpixel shift parameter).
+ * - It's written while celebrating the expiration of patents, covering subpixel graphics layout.
  *
  * Principle:
- * - XRandr sets virtual display resolutions 3x higher than physical (for popular rgb layouts, supported by freetype).
- * - Picom applies shader, which filters content so, that Xrandr can just pick pixels using nearest-neighbor scaling mode.
+ * - XRandr sets 3x scaled virtual display resolutions 3x higher than physical (for popular rgb layouts, supported by freetype).
+ * - Picom shader performs all the downscale filtering (interpolation, channels shift, sharpening) against content with multiplied resolution.
+ *   - Sharpening amount is kept just enough to get same crispness as for freetype-rendered text.
+ * - After it's done, necessary pixels are simply picked by Xrandr with nearest neighbor downscale method.
  *
- * Configuration notes:
- * - font subpixel rendering is of no use with shader's antialiasing filter - greyscale antialiasing would be best.
- *   Or you could completely disable AA, to get most crisp look, still with FSAA (though lower quality than freetype own subpixel antialiasing).
- * - disable both compositing and its effects until you test performance.
+ * Downsides:
+ * Very power hungry, so good graphics card is required for relatively smooth experience (good if not gaming grade).
+ * Besides 9x more Mpix, there's also some ~2x overhead (could be more), yet there's possible frequency throtling on overheat.
  *
- * WARNING:
- * This shader is meaned to be applied to screen instead of windows.
- * - Lack of this support makes problem using 'wx_3fold', which skips pixels, discarded on downscale, thus increasing performance.
- * - Less effective when applied to windows instead of screen.
+ * Setup:
+ * - Other subpixel rendering methods (e.g. font subpixel rendering) don't combine with this.
+ * - Scaled icon theme is recommended, as some raster icons may take too big size due to lack of necessary size.
+ *   (HiDPI multipliers above 2 are usually not specially supported, thus your are unlikely to meet raster theme, prepared for this scale).
+ * - Mouse pointer bypasses picom, so you may need prefiltered mouse theme.
+ * - WARNING: This shader is meaned to be applied to screen instead of windows.
+ *   When used per-window, this may need more job than one screen; using 'wx_3fold' makes empty content for windows, not aligned to 3x3 pixel block center.
  *
  * Example ~/.xprofile:
  * ############################
@@ -276,45 +280,29 @@ Principle:
  *		xrandr --output LVDS1 --scale 1x1 --filter nearest 
  *		xrandr --output LVDS1 --scale 3x3 --filter nearest
  * ############################
- *
- * Scaled icon theme is recommended, as some raster icons may take too big size due to lack of necessary size.
- * (HiDPI multipliers above 2 are usually not specially supported).
- * Be advised, mouse pointer is not processed by picom.
  */
 
 /******* Configuration choices ************/
 
-#define wx_3fold 0
-/** Flag to skip positions to be ignored by following nearest filter.
- ** Only for 3-fold window position (best if applied to pre-xrandr screen composition). */
+#define wx_3fold 0 /** Flag to skip positions to be ignored by following nearest filter, greatly reducing power waste.
+                    ** Only for 3-fold window position (best use is for screen post-processing). */
 
-#define FUNC 0
-/** Filter function choice
- ** 0 - 3x3 averaging: no stages (default)
- ** 1 - 3x3 averaging + subpixel: 0 to 2 stages */
-
+#define FUNC 1  /** Filter function choice.
+                 ** 0 - 3x3 averaging: no stages (default, intended for first run test),
+                 ** 1 - 3x3 averaging + subpixel: 0 to 2 stages. */
 #if FUNC == 1
-
-	/* Subpixel order choice */
-	#define LCD_RGB
-	//#define LCD_BGR
-
-	/* Subpixel layout orientation */
-	#define LCD_HORZ
-	//#define LCD_VERT
-	
-	/* Customize subpixel shift in pixel width in range 0..1/3.
-	 * default: simple channel move (exactly as 1.0/3) */
-	//#define shift (0.25)
-	
-	/* Softening. Must be more than 2, recomended 12. */
-	#define RGB_SOFT 12
-	
+	#define LCD_RGB     /** Subpixel order choice:       LCD_RGB,  LCD_BGR. */
+	#define LCD_HORZ    /** Subpixel layout orientation: LCD_HORZ, LCD_VERT. */
+	#define shift (100) /** Subpixel shift in percents from full (0..1/3 pixel width for linear RGB stripes). */
+	#define RGB_CONTRAST 0.6
+	/** Contrast preservation level. Values above 1.0 are supported, but expect exagerated contrast shadows.
+     ** Examples: 1.0 - full original contrast, visible shadows from forced contrast.
+     **           0.6 - practically good sharpness with near-invisible shadows (default)
+     **           0.3 - moderate sharpness with zero shadows */
 #endif
 
-#define STAGE 0
-/** Stage number to run.
- ** 0 - single stage version */
+#define STAGE 0  /** Stage number to run.
+                  ** 0 - single stage version */
 
 /*********** Implementations ***********************/
 
@@ -371,6 +359,16 @@ vec4 window_shader()
 	#define ch_last r
 #endif
 
+#if defined shift
+	#if (shift == 100)
+		#undef shift
+	#else
+		float _shift = float( shift) / 100;
+	#endif
+#endif
+
+#define RGB_SOFT (9.0 + (1.0 - RGB_CONTRAST) * 18)
+
 /**************** One-stage implementation (worse performance) *******************/
 #if STAGE == 0
 
@@ -395,19 +393,19 @@ vec4 window_shader()
 		p.sub_y = sub_y / tex_size.sub_y;
 		sub_x = texcoord.sub_x - 5;
 	#define read_texel(j, i)      \
-			p.i = i / tex_size.i;   \
+			p.i = i / tex_size.i;  \
 			c[j] = texture( tex, p); /* Reading between stripes */ \
 			i += 1
 		for (int j=0; j < 11; j++)
 		{
-			read_texel(j, sub_x);
+			read_texel( j, sub_x);
 		}
 	#undef read_texel
 		for (int j=0; j < 9; j++)
 		{
 		#if defined shift
-			c[9-j].ch_1st  = (1.0 - shift * 3) * c[9-j].ch_1st  + (shift * 3) * c[8-j].ch_1st;
-			c[1+j].ch_last = (1.0 - shift * 3) * c[1+j].ch_last + (shift * 3) * c[2+j].ch_last;
+			c[9-j].ch_1st  = (1.0 - _shift) * c[9-j].ch_1st  + _shift * c[8-j].ch_1st;
+			c[1+j].ch_last = (1.0 - _shift) * c[1+j].ch_last + _shift * c[2+j].ch_last;
 		#else
 			c[9-j].ch_1st  = c[8-j].ch_1st;
 			c[1+j].ch_last = c[2+j].ch_last;
@@ -415,7 +413,7 @@ vec4 window_shader()
 		}
 		accum += (RGB_SOFT * (c[4] + c[5] + c[6]) - (c[1] + c[2] + c[3] + c[7] + c[8] + c[9]));
 	}
-	return accum / (RGB_SOFT-2)/6;
+	return accum / (RGB_SOFT - 2)/6;
 }
 
 /**************** Stage 1 *******************/
@@ -442,19 +440,19 @@ vec4 window_shader()
 		p.sub_y = sub_y / tex_size.sub_y;
 		sub_x = texcoord.sub_x - 2;
 	#define read_texel(j, i)      \
-			p.i = i / tex_size.i;   \
+			p.i = i / tex_size.i;  \
 			c[j] = texture( tex, p); /* Reading between stripes */ \
 			i += 1
 		for (int j=0; j < 5; j++)
 		{
-			read_texel(j, sub_x);
+			read_texel( j, sub_x);
 		}
 	#undef read_texel
 		for (int j=0; j < 3; j++)
 		{
 		#if defined shift
-			c[3-j].ch_1st  = (1.0 - shift * 3) * c[3-j].ch_1st  + (shift * 3) * c[2-j].ch_1st;
-			c[1+j].ch_last = (1.0 - shift * 3) * c[1+j].ch_last + (shift * 3) * c[2+j].ch_last;
+			c[3-j].ch_1st  = (1.0 - _shift) * c[3-j].ch_1st  + _shift * c[2-j].ch_1st;
+			c[1+j].ch_last = (1.0 - _shift) * c[1+j].ch_last + _shift * c[2+j].ch_last;
 		#else
 			c[3-j].ch_1st  = c[2-j].ch_1st;
 			c[1+j].ch_last = c[2+j].ch_last;
@@ -487,7 +485,7 @@ vec4 window_shader()
 	p.sub_x += 3
 	c[2] = texelFetch( tex, p, 0);
 	
-	return (RGB_SOFT * c[1] - c[0] - c[2]) / (RGB_SOFT-2);
+	return (RGB_SOFT * c[1] - c[0] - c[2]) / (RGB_SOFT - 2);
 }
 
 #endif
