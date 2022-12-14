@@ -231,7 +231,8 @@ Principle:
 
 ***Be advised:*** *it's very power hungry, which can overheat system, turn PC into toster, scramble cocroaches... (you were warned).*
 
-**Screenshot:**
+**Screenshot:**  
+*(needs update, doesn't reflect gamma correction effect)*
 
 ***Note:*** *This screenshot is made for horizontal RGB subpixel layout, supported by fontconfig. For bgr or vertical variants try to rotate to 90, 180 or 270 deg.*
 
@@ -246,7 +247,7 @@ Principle:
  * Goal: Fullscreen subpixel antialiasing filter.
  *
  * Motivation:
- * - Natural, smooth look.
+ * - Natural, less pixelated look.
  *   See https://entropymine.com/imageworsener/subpixel (note: there's image, useful to calibrate subpixel shift parameter).
  * - It's written while celebrating the expiration of patents, covering subpixel graphics layout.
  *
@@ -262,8 +263,6 @@ Principle:
  *
  * Setup:
  * - Other subpixel rendering methods (e.g. font subpixel rendering) don't combine with this.
- * - Scaled icon theme is recommended, as some raster icons may take too big size due to lack of necessary size.
- *   (HiDPI multipliers above 2 are usually not specially supported, thus your are unlikely to meet raster theme, prepared for this scale).
  * - Mouse pointer bypasses picom, so you may need prefiltered mouse theme.
  * - WARNING: This shader is meaned to be applied to screen instead of windows.
  *   When used per-window, this may need more job than one screen; using 'wx_3fold' makes empty content for windows, not aligned to 3x3 pixel block center.
@@ -282,27 +281,25 @@ Principle:
  * ############################
  */
 
-/******* Configuration choices ************/
+/*********** Configuration choices ************/
 
 #define wx_3fold 0 /** Flag to skip positions to be ignored by following nearest filter, greatly reducing power waste.
                     ** Only for 3-fold window position (best use is for screen post-processing). */
-
 #define FUNC 1  /** Filter function choice.
                  ** 0 - 3x3 averaging: no stages (default, intended for first run test),
                  ** 1 - 3x3 averaging + subpixel: 0 to 2 stages. */
+#define STAGE 0 /** Stage number to run (0 - single stage version). */
+#define GAMMA 2.0 /** Use custom gamma correction instead of builtin square.
+                   ** NOTE: Use proper gamma calibration tool to find right value, don't judge by color fringes intensity. */
+
 #if FUNC == 1
 	#define LCD_RGB     /** Subpixel order choice:       LCD_RGB,  LCD_BGR. */
 	#define LCD_HORZ    /** Subpixel layout orientation: LCD_HORZ, LCD_VERT. */
 	#define shift (100) /** Subpixel shift in percents from full (0..1/3 pixel width for linear RGB stripes). */
-	#define RGB_CONTRAST 0.6
-	/** Contrast preservation level. Values above 1.0 are supported, but expect exagerated contrast shadows.
-     ** Examples: 1.0 - full original contrast, visible shadows from forced contrast.
-     **           0.6 - practically good sharpness with near-invisible shadows (default)
-     **           0.3 - moderate sharpness with zero shadows */
+	#define RGB_CONTRAST 1.0
+	/** Antiblur level. Negates extra blur after box is applied to existing 3px or wider areas.
+	 ** Recomended default is 1.0. Higher values might have clear support shadows overweight. */
 #endif
-
-#define STAGE 0  /** Stage number to run.
-                  ** 0 - single stage version */
 
 /*********** Implementations ***********************/
 
@@ -321,8 +318,18 @@ uniform sampler2D tex;
 	const vec4 skip_color = vec4( 0.0, 0.0, 0.0, 1.0);
 #endif
 
-/***************************** Greyscale 3x3 box (test) *****************************/
+#if defined GAMMA
+	const vec4 pow_to_lin   = vec4( 2.2);
+	const vec4 pow_from_lin = vec4( 1.0 / 2.2);
+	#define to_lin( c)   c=pow( c, pow_to_lin )
+	#define from_lin( c) c=pow( c, pow_from_lin )
+#else
+	#define to_lin( c)   c*=( c)
+	#define from_lin( c) c=sqrt( c)
+#endif
+
 #if FUNC == 0
+/***************************** Greyscale 3x3 box (test) *****************************/
 
 vec4 window_shader()
 {
@@ -332,15 +339,27 @@ vec4 window_shader()
 	if (int( texcoord.y) % 3 != 1)
 		return skip_color;
 #endif
-	ivec2 tex_size = textureSize( tex, 0);
-	return (texture( tex, vec2( (texcoord.x - 2.0/3) / tex_size.x, (texcoord.y - 2.0/3) / tex_size.y)) +
-	        texture( tex, vec2( (texcoord.x - 2.0/3) / tex_size.x, (texcoord.y + 2.0/3) / tex_size.y)) +
-	        texture( tex, vec2( (texcoord.x + 2.0/3) / tex_size.x, (texcoord.y - 2.0/3) / tex_size.y)) +
-	        texture( tex, vec2( (texcoord.x + 2.0/3) / tex_size.x, (texcoord.y + 2.0/3) / tex_size.y)) ) / 4;
+	vec4 accum = vec4( 0), tmp;
+	ivec2 p = ivec2( texcoord);
+	p.y--;
+	int x = int( texcoord.x) - 1;
+	for (int i=0; i<3; i++, p.y++)
+	{
+		p.x = x;
+		for (int j=0; j<3; j++, p.x++)
+		{
+			tmp = texelFetch( tex, p, 0);
+			to_lin( tmp);
+			accum += tmp;
+		}
+	}
+	accum /= 9;
+	from_lin( accum);
+	return accum;
 }
 
 #endif
-/********** Subpixel: linear RGB stripe format + pixel-wide averaging ***********/
+/********** Subpixel: linear RGB stripe format ********************************/
 #if FUNC == 1
 
 #if defined LCD_HORZ
@@ -367,10 +386,57 @@ vec4 window_shader()
 	#endif
 #endif
 
-#define RGB_SOFT (9.0 + (1.0 - RGB_CONTRAST) * 18)
+#define RGB_SOFT int( RGB_CONTRAST == 0.0 ? 9000.0 : (27.0 / RGB_CONTRAST))
 
-/**************** One-stage implementation (worse performance) *******************/
+#if defined shift
+	#define chan_shift( a, l)              \
+	for (int j=1; j <= l/2; j++) {          \
+		a[ l-1-j].ch_1st  = (1.0 - _shift) * a[ l-1-j].ch_1st  + _shift * a[ l-2-j].ch_1st; \
+		a[ j].ch_last     = (1.0 - _shift) * a[ j].ch_last + _shift * a[ 1+j].ch_last;      \
+	}                                        \
+	to_lin( a[ l/2 ]);                       \
+	for (int j=l/2+1; j < l-1; j++) {        \
+		a[ l-1-j].ch_1st  = (1.0 - _shift) * a[ l-1-j].ch_1st  + _shift * a[ l-2-j].ch_1st; \
+		a[ j].ch_last     = (1.0 - _shift) * a[ j].ch_last + _shift * a[ 1+j].ch_last;      \
+		to_lin( a[ j]), to_lin( a[ l-1-j]);  \
+	}
+#else
+	#define chan_shift( a, l)              \
+	for (int j=1; j <= l/2; j++) {          \
+		a[ l-1-j].ch_1st = a[ l-2-j].ch_1st; \
+		a[ j].ch_last    = a[ 1+j].ch_last;  \
+	}                                        \
+	to_lin( a[ l/2 ]);                       \
+	for (int j=l/2+1; j < l-1; j++) {        \
+		a[ l-1-j].ch_1st = a[ l-2-j].ch_1st; \
+		a[ j].ch_last    = a[ 1+j].ch_last;  \
+		to_lin( a[ j]), to_lin( a[ l-1-j]);  \
+	}
+#endif
+
+#define prepare_subpix_line( a, l, c) \
+	c.sub_x = int( texcoord.sub_x) - int( l / 2); \
+	for (int j=0; j < l; j++, c.sub_x++) \
+	{                                     \
+		a[ j] = texelFetch( tex, c, 0); /* Reading between stripes */ \
+	}                     \
+	chan_shift( a, l)
+
+#define return_foreach_sub_line( l, accum_expr, accum_div) \
+{                      \
+	ivec2 p;            \
+	p.sub_y = int( texcoord.sub_y) - 1; \
+	for (int i=0; i < 3; i++, p.sub_y++) \
+	{                                    \
+		vec4 c[ l];                      \
+		prepare_subpix_line( c, l, p);   \
+		accum_expr;                       \
+	}                                      \
+	accum_div;                             \
+}
+
 #if STAGE == 0
+/**************** One-stage implementation (worse performance) *******************/
 
 vec4 window_shader()
 {
@@ -380,44 +446,21 @@ vec4 window_shader()
 	if (int( texcoord.y) % 3 != 1)
 		return skip_color;
 #endif
-	vec4 accum = vec4(0);
-	vec4 c[11];
-
-	ivec2 tex_size = textureSize( tex, 0);
-	float sub_x = 0,
-	      sub_y = texcoord.sub_y - 4.0 / 6;
-	vec2 p;
-	for (int i=0; i<2; i++,
-	     sub_y += 1.0/3 + 1)
-	{
-		p.sub_y = sub_y / tex_size.sub_y;
-		sub_x = texcoord.sub_x - 5;
-	#define read_texel(j, i)      \
-			p.i = i / tex_size.i;  \
-			c[j] = texture( tex, p); /* Reading between stripes */ \
-			i += 1
-		for (int j=0; j < 11; j++)
-		{
-			read_texel( j, sub_x);
-		}
-	#undef read_texel
-		for (int j=0; j < 9; j++)
-		{
-		#if defined shift
-			c[9-j].ch_1st  = (1.0 - _shift) * c[9-j].ch_1st  + _shift * c[8-j].ch_1st;
-			c[1+j].ch_last = (1.0 - _shift) * c[1+j].ch_last + _shift * c[2+j].ch_last;
-		#else
-			c[9-j].ch_1st  = c[8-j].ch_1st;
-			c[1+j].ch_last = c[2+j].ch_last;
-		#endif
-		}
-		accum += (RGB_SOFT * (c[4] + c[5] + c[6]) - (c[1] + c[2] + c[3] + c[7] + c[8] + c[9]));
-	}
-	return accum / (RGB_SOFT - 2)/6;
+	vec4 accum[ 3] = vec4[ 3]( vec4(0), vec4(0), vec4(0) );
+	return_foreach_sub_line(
+		11,
+		( accum[ 0] += c[1] + c[2] + c[3],
+		  accum[ 1] += c[4] + c[5] + c[6],
+		  accum[ 2] += c[7] + c[8] + c[9] ),
+		( accum[ 0] /= 9, from_lin( accum[ 0]),
+		  accum[ 1] /= 9, from_lin( accum[ 1]),
+		  accum[ 2] /= 9, from_lin( accum[ 2]) )
+	);
+	return (RGB_SOFT * accum[ 1] - accum[ 0] - accum[ 2]) / (RGB_SOFT - 2);
 }
 
-/**************** Stage 1 *******************/
 #elif STAGE == 1
+/**************** Stage 1 *******************/
 
 vec4 window_shader()
 {
@@ -428,43 +471,18 @@ vec4 window_shader()
 		return skip_color;
 #endif
 	vec4 accum = vec4(0);
-	vec4 c[5];
-
-	ivec2 tex_size = textureSize( tex, 0);
-	float sub_x = 0,
-	      sub_y = texcoord.sub_y - 4.0 / 6;
-	vec2 p;
-	for (int i=0; i<2; i++,
-	     sub_y += 1.0/3 + 1)
-	{
-		p.sub_y = sub_y / tex_size.sub_y;
-		sub_x = texcoord.sub_x - 2;
-	#define read_texel(j, i)      \
-			p.i = i / tex_size.i;  \
-			c[j] = texture( tex, p); /* Reading between stripes */ \
-			i += 1
-		for (int j=0; j < 5; j++)
-		{
-			read_texel( j, sub_x);
-		}
-	#undef read_texel
-		for (int j=0; j < 3; j++)
-		{
-		#if defined shift
-			c[3-j].ch_1st  = (1.0 - _shift) * c[3-j].ch_1st  + _shift * c[2-j].ch_1st;
-			c[1+j].ch_last = (1.0 - _shift) * c[1+j].ch_last + _shift * c[2+j].ch_last;
-		#else
-			c[3-j].ch_1st  = c[2-j].ch_1st;
-			c[1+j].ch_last = c[2+j].ch_last;
-		#endif
-		}
-		accum += (c[1] + c[2] + c[3]);
-	}
-	return accum / 6;
+	return_foreach_sub_line(
+		5,
+		accum += c[1] + c[2] + c[3],
+		accum /= 9
+	);
+	from_lin( accum);
+	return accum;
 }
 
-/**************** Stage 2 *******************/
 #elif STAGE == 2
+/**************** Stage 2 *******************/
+// NOTE: No gamma correction (contrast must be in perception scale)
 
 vec4 window_shader()
 {
@@ -475,16 +493,12 @@ vec4 window_shader()
 		return skip_color;
 #endif
 	vec4 c[3];
-
 	ivec2 p;
 	p.sub_y = int( texcoord.sub_y);
 	p.sub_x = int( texcoord.sub_x) - 3;
-	c[0] = texelFetch( tex, p, 0);
-	p.sub_x += 3
-	c[1] = texelFetch( tex, p, 0);
-	p.sub_x += 3
+	c[0] = texelFetch( tex, p, 0); p.sub_x += 3
+	c[1] = texelFetch( tex, p, 0); p.sub_x += 3
 	c[2] = texelFetch( tex, p, 0);
-	
 	return (RGB_SOFT * c[1] - c[0] - c[2]) / (RGB_SOFT - 2);
 }
 
