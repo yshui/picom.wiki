@@ -13,13 +13,21 @@ For information on how to use these shaders, please consult the `--glx-fshader-w
 <img src="images/shader_grayscale.png" width=600/>
 
 ```glsl
+#version 330
+
+in vec2 texcoord;
 uniform sampler2D tex;
 uniform float opacity;
-void main() {
-    vec4 color = texture2D(tex, gl_TexCoord[0].xy);
-    gl_FragColor = vec4(
-        vec3(0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b) * opacity,
-        color.a * opacity);
+
+vec4 default_post_processing(vec4 c);
+
+vec4 window_shader() {
+	vec2 texsize = textureSize(tex, 0);
+	vec4 color = texture2D(tex, texcoord / texsize, 0);
+
+	color = vec4(vec3(0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b) * opacity, color.a * opacity);
+
+	return default_post_processing(color);
 }
 ```
 
@@ -27,20 +35,25 @@ void main() {
 
 **Author:** [@KiranWells](https://github.com/KiranWells)
 
-**Description:** This shader restricts all windows to a certain colorscheme, by default Nord.
+**Description:** This shader restricts all windows to a certain colorscheme, by default Gruvbox.
 
 **Screenshot:**
 
 [![shader-nord.jpg](https://i.postimg.cc/7ZB2dtXq/shader-nord.jpg)](https://postimg.cc/WdkzJnQy)
 
 ```glsl
-// The Nord colorscheme is used by default, 
+// The Gruvbox colorscheme is used by default, 
 // but you can make your own by changing `colors`
 
+#version 330
 uniform float opacity;
 uniform float time;
 uniform bool invert_color;
 uniform sampler2D tex;
+in vec2 texcoord;
+
+vec4 default_post_processing(vec4 c);
+
 
 float sin_rand() {
   return sin(gl_FragCoord.x + cos(gl_FragCoord.y));
@@ -51,26 +64,28 @@ float random(float seedChange) {
   return fract(dot(vec2(sin(mod(seed.x / cos(seed.y), 5.0) * 10000.0)), vec2(1.1, 12.2)));
 }
 
-void main() {
-  vec4 c = texture2D(tex, gl_TexCoord[0].xy);
+vec4 window_shader() {
+	vec2 texsize = textureSize(tex, 0);
+	vec4 c = texture2D(tex, texcoord / texsize, 0);
   vec4 d = c;
   vec3 colors[16];
-    colors[0 ] = vec3(0.18 ,0.204,0.251);
-    colors[1 ] = vec3(0.231,0.259,0.322);
-    colors[2 ] = vec3(0.263,0.298,0.369);
-    colors[3 ] = vec3(0.298,0.337,0.416);
-    colors[4 ] = vec3(0.847,0.871,0.914);
-    colors[5 ] = vec3(0.898,0.914,0.941);
-    colors[6 ] = vec3(0.925,0.937,0.957);
-    colors[7 ] = vec3(0.561,0.737,0.733);
-    colors[8 ] = vec3(0.533,0.753,0.816);
-    colors[9 ] = vec3(0.506,0.631,0.757);
-    colors[10] = vec3(0.369,0.506,0.675);
-    colors[11] = vec3(0.749,0.38 ,0.416);
-    colors[12] = vec3(0.816,0.529,0.439);
-    colors[13] = vec3(0.922,0.796,0.545);
-    colors[14] = vec3(0.639,0.745,0.549);
-    colors[15] = vec3(0.706,0.557,0.678);
+
+  colors[0] = vec3(0.1568627450980392, 0.1568627450980392, 0.1568627450980392);
+  colors[1] = vec3(0.8, 0.1411764705882353, 0.11372549019607843);
+  colors[2] = vec3(0.596078431372549, 0.592156862745098, 0.10196078431372549);
+  colors[3] = vec3(0.8431372549019608, 0.6, 0.12941176470588237);
+  colors[4] = vec3(0.27058823529411763, 0.5215686274509804, 0.5333333333333333);
+  colors[5] = vec3(0.6941176470588235, 0.3843137254901961, 0.5254901960784314);
+  colors[6] = vec3(0.40784313725490196, 0.615686274509804, 0.41568627450980394);
+  colors[7] = vec3(0.8352941176470589, 0.7686274509803922, 0.6313725490196078);
+  colors[8] = vec3(0.5725490196078431, 0.5137254901960784, 0.4549019607843137);
+  colors[9] = vec3(0.8, 0.1411764705882353, 0.11372549019607843);
+  colors[10] = vec3(0.596078431372549, 0.592156862745098, 0.10196078431372549);
+  colors[11] = vec3(0.8431372549019608, 0.6, 0.12941176470588237);
+  colors[12] = vec3(0.27058823529411763, 0.5215686274509804, 0.5333333333333333);
+  colors[13] = vec3(0.6941176470588235, 0.3843137254901961, 0.5254901960784314);
+  colors[14] = vec3(0.4588235294117647, 0.7098039215686275, 0.6666666666666666);
+  colors[15] = vec3(0.9215686274509803, 0.8588235294117647, 0.6980392156862745);
  
   float mindist = 100.0;
   int minind = 0;
@@ -97,7 +112,7 @@ void main() {
   if (invert_color)
     c = vec4(vec3(c.a, c.a, c.a) - vec3(c), c.a);
   c *= opacity;
-  gl_FragColor = vec4(c);
+  return default_post_processing(c);
 }
 ```
 
@@ -112,7 +127,7 @@ void main() {
 [![screenshot.png](https://i.postimg.cc/bN7rQQ8H/screenshot.png)](https://postimg.cc/LnVmSgJn)
 
 ```glsl
-#version 130
+#version 330
 #extension GL_ARB_shading_language_420pack: enable
 
 #define CYCLE 5000 // The amount of miliseconds it takes to do a full "loop" around all the colors.
@@ -121,6 +136,7 @@ uniform float opacity;
 uniform bool invert_color;
 uniform sampler2D tex;
 uniform float time;
+in vec2 texcoord;
 
 float get_decimal_part(float f) {
 	return f - int(f);
@@ -130,20 +146,27 @@ float snap0(float f) {
 	return (f < 0) ? 0 : f;
 }
 
-void main() {
-	vec4 c = texture2D(tex, gl_TexCoord[0].xy);
+vec4 default_post_processing(vec4 c);
+
+vec4 window_shader() {
+  vec2 texsize = textureSize(tex, 0);
+	vec4 c = texture2D(tex, texcoord / texsize, 0);
 	float f = get_decimal_part(time / CYCLE);
 
-	gl_FragColor.a = 1;
 
 	float p[3] = {
 		snap0(0.33 - abs(f - 0.33)) * 4,
 		snap0(0.33 - abs(f - 0.66)) * 4,
 		snap0(0.33 - abs(f - 1.00)) * 4 + snap0(0.33 - abs(f - 0.0)) * 4
 	};
-	gl_FragColor.r = p[0] * c.r + p[1] * c.g + p[2] * c.b;
-	gl_FragColor.g = p[2] * c.r + p[0] * c.g + p[1] * c.b;
-	gl_FragColor.b = p[1] * c.r + p[2] * c.g + p[0] * c.b;
+
+	 c = vec4(
+       p[0] * c.r + p[1] * c.g + p[2] * c.b,
+       p[2] * c.r + p[0] * c.g + p[1] * c.b,
+       p[1] * c.r + p[2] * c.g + p[0] * c.b,
+       c.a * opacity
+   );
+   return default_post_processing(c);
 }
 ```
 
@@ -159,6 +182,7 @@ void main() {
 [![invert-shader.jpg](https://i.postimg.cc/02jxZt6Y/invert-shader.jpg)](https://postimg.cc/14kL3rrX)
 
 ```glsl
+#version 330
 // Changes the behavior of inverting color to preserve the hue
 // In other words, the invert flag will now only invert the 
 // lightness value. This helps preserve the look of pictures and
@@ -167,8 +191,10 @@ void main() {
 uniform float opacity;
 uniform bool invert_color;
 uniform sampler2D tex;
+in vec2 texcoord;
 
 #define pi 3.14159265358979323846264
+vec4 default_post_processing(vec4 c);
 
 // adapted from https://stackoverflow.com/questions/9234724/how-to-change-hue-of-a-texture-with-glsl
 vec3 hue_rotate(in vec3 c, in float hueAdjust) {
@@ -207,15 +233,16 @@ vec3 hue_rotate(in vec3 c, in float hueAdjust) {
   return color.rgb;
 }
 
-void main() {
-	vec4 c = texture2D(tex, gl_TexCoord[0].xy);
+vec4 window_shader() {
+  vec2 texsize = textureSize(tex, 0);
+  vec4 c = texture2D(tex, texcoord / texsize, 0);
 	
 	if (invert_color) {
 		c.xyz = 1.0 - c.xyz;
 		c.xyz = hue_rotate(c.xyz, 0.5);
 	}
 	c *= opacity;
-  gl_FragColor = vec4(c);
+  return default_post_processing(c);
 }
 ```
 
